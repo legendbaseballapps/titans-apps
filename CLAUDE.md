@@ -21,7 +21,7 @@ Three offline iPad apps (Bullpen Chart, Pitch Chart, Offense Chart) served from 
 | `demo/` | Demo page and players' session material | git push → Pages |
 | `tools/` | Test suites and build scripts. Never shipped to an iPad, but they are in the public repo | — |
 
-The Roster Manager is deliberately NOT in this repo. It lives one folder up from the old OneDrive working copy, at `...\Titans\Program\Software\Titans Roster Manager.html`. Do not add it here and do not recreate it as a web page.
+The Roster Manager is deliberately NOT in this repo. It lives one folder up, beside the repo, at `C:\dev\Titans Roster Manager.html`, with `Titans Roster 2026-2027.xlsx` and `Titans-Roster-Template.xlsx` next to it (moved from OneDrive Dec 1, 2026). The OneDrive copies in `...\Titans\Program\Software\` are kept as Jim's backup only, because `C:\dev` is not backed up: never edit them, and after a roster change remind Jim to copy the workbook and the Manager back there. Do not add it here and do not recreate it as a web page. Those workbooks hold real names, so they never go in the repo either.
 
 ## Rules that are not negotiable
 

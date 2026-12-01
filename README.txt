@@ -156,8 +156,14 @@ THE ROSTER
   in half the moment the files were stacked up.
 
   THE ROSTER MANAGER IS NOT PART OF THIS REPO.
-  It lives one folder up, beside titans-apps, as a plain file:
-      Software\Titans Roster Manager.html    <- double-click it
+  It lives one folder up, beside titans-apps, as a plain file, with the roster
+  workbook and the entry template next to it:
+      C:\dev\Titans Roster Manager.html    <- double-click it
+      C:\dev\Titans Roster 2026-2027.xlsx
+      C:\dev\Titans-Roster-Template.xlsx
+  C:\dev is not backed up. The copies in OneDrive (Titans\Program\Software) are
+  the backup: after any roster change, copy the workbook and the Manager back
+  there. Work from C:\dev, never from the OneDrive copies.
   Deliberately not uploaded to GitHub. On the Pages site any coach who found the
   URL could generate a roster.js, which contradicts the whole point of the roster
   being released rather than edited — and hands them a dead end, since they can't
