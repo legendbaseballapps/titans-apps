@@ -57,7 +57,7 @@ const M = [
   ["older Reflections tab not extended", 'sheet_(ss, "Reflections", REFL_HEAD);           /* adds', '/* adds'],
   ["page shows other players' cards", 'return s_(r.PlayerID) === pid && /^(sent|test)$/.test(s_(r.Status));', 'return /^(sent|test)$/.test(s_(r.Status));']
 ];
-const RSRC = fs.readFileSync(path.join(ROOT, "cards", "Reflections.gs"), "utf8");
+const RSRC = fs.readFileSync(path.join(ROOT, "reflections", "Reflections.gs"), "utf8");
 const RM = [
   ["coaches page skips the Coaches tab check", 'if (!coaches.length) return', 'if (false) return'],
   ["coaches page prints raw text", 'line_("START", r.Start)', '"<div>" + r.Start + "</div>"'],

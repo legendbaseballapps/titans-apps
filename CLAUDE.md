@@ -15,7 +15,8 @@ Three offline iPad apps (Bullpen Chart, Pitch Chart, Offense Chart) served from 
 | `bullpen/templates.js` | Weekly bullpen scripts | git push → Pages (needs cache bump) |
 | `game/opponents.js`, `offense/opponents.js` | Opponent lists | git push → Pages |
 | `receiver/` | Upload receiver, Apps Script web app | clasp |
-| `cards/` | Player cards (`Code.gs`) + `Reflections.gs`, Apps Script. `sample.html`/`sample-sw.js`/`lt-logo.png`/`sample-qr.png` are Pages files, not Apps Script | clasp for `.gs`, git push for the rest |
+| `cards/` | Player cards (`Code.gs`), Apps Script. `sample.html`/`sample-sw.js`/`lt-logo.png`/`sample-qr.png` are Pages files, not Apps Script | clasp for `.gs`, git push for the rest |
+| `reflections/` | Coaches' Reflections page (`Reflections.gs`), its own Apps Script project (Titans Reflections) | clasp |
 | `dashboard/` | Coaches dashboard, Apps Script (`Code.gs`, `Model.gs`, `Comments.gs`, `Dash.html`). `sample.html` is a Pages file | clasp for the script files, git push for `sample.html` |
 | `demo/` | Demo page and players' session material | git push → Pages |
 | `tools/` | Test suites and build scripts. Never shipped to an iPad, but they are in the public repo | — |
@@ -50,7 +51,7 @@ After touching any `sw.js`, also run `tools/swcache/` once per app (see `tools/s
 Every check has been broken on purpose once and watched go red. When adding a check, do the same: a check that cannot fail is worse than none.
 
 ### Apps Script deploys (clasp)
-- Each of `receiver/`, `cards/`, `dashboard/` has its own `.clasp.json` (script ID) and `.claspignore`, so only script files are pushed. `.clasp.json` and `deploy-ids.txt` are gitignored because the repo is public; they live only on Jim's laptop. `clasp push` updates the code; web apps also need `clasp deploy -i <deploymentId>` to keep the same URL. Never create a new deployment for the receiver or dashboard: that changes the URL the apps and coaches use.
+- Each of `receiver/`, `cards/`, `reflections/`, `dashboard/` has its own `.clasp.json` (script ID), `.claspignore` and `appsscript.json` (the live manifest; clasp will not push without it), so only that project's script files are pushed. One folder per Apps Script project: never put two projects' `.gs` files in one folder. On Jim's laptop run `clasp.cmd`, not `clasp` (PowerShell blocks `.ps1` scripts). `.clasp.json` and `deploy-ids.txt` are gitignored because the repo is public; they live only on Jim's laptop. `clasp push` updates the code; web apps also need `clasp deploy -i <deploymentId>` to keep the same URL. Never create a new deployment for the receiver or dashboard: that changes the URL the apps and coaches use.
 - The season Sheet ID lives in Script properties as `SEASON_SHEET_ID`, not in code. Do not hard-code it.
 - After any Apps Script deploy, update that row of the CHANGELOG standings table.
 

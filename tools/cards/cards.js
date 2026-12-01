@@ -463,7 +463,7 @@ const PEN1 = REC["bullpen2027-01-12"], PEN2 = REC["bullpen2027-01-19"], LIVE = R
   rt.call("saveReflection", { t: st, r: PEN1, k: "pen", arm: 4, feel: 4, pre: "Most", reset: "Every time", start: "<script>alert(1)</script>", stop: "b", cont: "c", bother: "" });
   rt.call("saveReflection", { t: st, r: GAME, k: "pitch", arm: 2, feel: 4, pre: "Most", reset: "Every time", start: "a", stop: "b", cont: "c", bother: "" });
   rt.call("saveReflection", { t: bt, r: OFF, k: "hit", arm: 5, feel: 5, pre: "Most", reset: "Every time", start: "Hunt the fastball", stop: "b", cont: "c", bother: "" });
-  const cp = makeRuntime(process.env.CARDS_REFL || path.join(ROOT, "cards", "Reflections.gs"));
+  const cp = makeRuntime(process.env.CARDS_REFL || path.join(ROOT, "reflections", "Reflections.gs"));
   const cb = cp.newBook("S");
   rt.b.order.forEach(n => { cb.insertSheet(n).data = JSON.parse(JSON.stringify(rt.b.getSheetByName(n).data)); });
   cp.props.SEASON_SHEET_ID = "S";
@@ -507,7 +507,7 @@ const PEN1 = REC["bullpen2027-01-12"], PEN2 = REC["bullpen2027-01-19"], LIVE = R
   rt.mail.length = 0;
   save({ t: st, r: LIVE, k: "pen", arm: 2, feel: 4, pre: "Some", reset: "No", start: "a", stop: "b", cont: "c", bother: "" });
   ok(text(rt.mail[0].htmlBody).includes("Pre-pitch process Some Reset No"), "the heads-up shows both answers");
-  const cp = makeRuntime(process.env.CARDS_REFL || path.join(ROOT, "cards", "Reflections.gs"));
+  const cp = makeRuntime(process.env.CARDS_REFL || path.join(ROOT, "reflections", "Reflections.gs"));
   const cb = cp.newBook("S");
   rt.b.order.forEach(n => { cb.insertSheet(n).data = JSON.parse(JSON.stringify(rt.b.getSheetByName(n).data)); });
   cp.props.SEASON_SHEET_ID = "S"; cp.session.active = "a@example.com";
