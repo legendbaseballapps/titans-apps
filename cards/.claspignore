@@ -1,0 +1,4 @@
+# push only the Apps Script files
+**/**
+!appsscript.json
+!*.gs

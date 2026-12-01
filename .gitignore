@@ -1,0 +1,13 @@
+# Apps Script local config: script and deployment IDs stay off the public repo
+.clasp.json
+**/deploy-ids.txt
+.clasprc.json
+
+# Node / test output
+node_modules/
+tools/swcache/site/
+
+# Windows / editor junk
+Thumbs.db
+desktop.ini
+.vscode/

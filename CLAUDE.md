@@ -1,0 +1,64 @@
+# Legend Titans coaching apps
+
+Three offline iPad apps (Bullpen Chart, Pitch Chart, Offense Chart) served from GitHub Pages, plus three Google Apps Script projects (receiver, player cards + reflections, coaches dashboard) that read and write the season Sheet.
+
+- Live site: https://legendbaseballapps.github.io/titans-apps/ (repo `legendbaseballapps/titans-apps`, branch `main`, Pages from `/`)
+- Owner account for everything: legendbaseballapps@gmail.com
+- Jim is the only developer and the only person who deploys. Coaches install from the Pages site.
+- `README.txt` is the coach-facing and setup manual. `CHANGELOG.md` holds the "Where everything stands" table, which is the source of truth for what version is where. Read that table before changing anything.
+
+## Layout
+
+| Folder | What it is | Ships via |
+|---|---|---|
+| `bullpen/`, `game/`, `offense/` | The three PWAs: `index.html`, `guide.html`, `sw.js`, `manifest.webmanifest`, icons, `roster.js` | git push → Pages |
+| `bullpen/templates.js` | Weekly bullpen scripts | git push → Pages (needs cache bump) |
+| `game/opponents.js`, `offense/opponents.js` | Opponent lists | git push → Pages |
+| `receiver/` | Upload receiver, Apps Script web app | clasp |
+| `cards/` | Player cards (`Code.gs`) + `Reflections.gs`, Apps Script. `sample.html`/`sample-sw.js`/`lt-logo.png`/`sample-qr.png` are Pages files, not Apps Script | clasp for `.gs`, git push for the rest |
+| `dashboard/` | Coaches dashboard, Apps Script (`Code.gs`, `Model.gs`, `Comments.gs`, `Dash.html`). `sample.html` is a Pages file | clasp for the script files, git push for `sample.html` |
+| `demo/` | Demo page and players' session material | git push → Pages |
+| `tools/` | Test suites and build scripts. Never shipped to an iPad, but they are in the public repo | — |
+
+The Roster Manager is deliberately NOT in this repo. It lives one folder up from the old OneDrive working copy, at `...\Titans\Program\Software\Titans Roster Manager.html`. Do not add it here and do not recreate it as a web page.
+
+## Rules that are not negotiable
+
+### An app change moves five places together
+For each of `bullpen`, `game`, `offense`:
+1. `<app>/index.html`: the BUILD line near the top of its script
+2. `<app>/sw.js`: the CACHE version (`titans-<app>-vN`)
+3. `<app>/guide.html`: the "App v__" line under the title
+4. `<app>/guide.html`: the version in the "Which version am I on?" callout
+5. `CHANGELOG.md`: the standings table AND a new entry (headline line + detail)
+
+1 and 2 must match exactly, or every iPad shows a permanent amber "vX ≠ vY" that tapping cannot clear. Any change to `index.html`, `guide.html` or `templates.js` needs the cache bump, or iPads keep serving the old copy. Write the CHANGELOG entry first.
+
+### Roster changes do NOT bump the cache
+`roster.js` is fetched network-first. The same file goes into all three of `bullpen/`, `game/`, `offense/`, every time. Check with `md5sum */roster.js` that all three match before pushing. Add a line to the roster table in `CHANGELOG.md`. Never commit a SAMPLE roster (a 4-player file with a sample flag) over the live 66-player release. The live copies on `main` are the real release.
+
+### Before every push to main
+Run, from the repo root, and stop if anything is red:
+```
+python3 tools/version-audit.py      # all five version spots agree, all three apps
+python3 -m http.server 8807 &       # then:
+node tools/sweep.js                  # every control still does something
+node tools/roster-states.js          # the four roster states in all three apps
+```
+After touching any `sw.js`, also run `tools/swcache/` once per app (see `tools/swcache/README.txt`). Roster Manager suites: `tools/admin/README.txt`. Card and dashboard changes: run the matching `tools/cards/*-check.js` and `tools/dashboard/*-check.js`; receiver changes: `node tools/receiver/upload.js` (runs the real `receiver/Code.gs` on the stand-in runtime in `tools/receiver/mock-gas.js`).
+
+Every check has been broken on purpose once and watched go red. When adding a check, do the same: a check that cannot fail is worse than none.
+
+### Apps Script deploys (clasp)
+- Each of `receiver/`, `cards/`, `dashboard/` has its own `.clasp.json` (script ID) and `.claspignore`, so only script files are pushed. `.clasp.json` and `deploy-ids.txt` are gitignored because the repo is public; they live only on Jim's laptop. `clasp push` updates the code; web apps also need `clasp deploy -i <deploymentId>` to keep the same URL. Never create a new deployment for the receiver or dashboard: that changes the URL the apps and coaches use.
+- The season Sheet ID lives in Script properties as `SEASON_SHEET_ID`, not in code. Do not hard-code it.
+- After any Apps Script deploy, update that row of the CHANGELOG standings table.
+
+### Data and privacy
+- Players see only their own numbers; parents get no player cards. Team aggregates and program goals are fine to show players.
+- This repo is PUBLIC. `roster.js` (names, class, jersey) is the only real player data in it, because the apps need it offline. Add no other real player data, and no emails, upload keys, deployment IDs or Sheet IDs, to committed files. Test fixtures use invented names.
+
+## Working style
+- Jim reviews diffs before anything is pushed. Show the diff and the test results, then push only when he says to.
+- Commit messages: one plain line saying what changed and which app/version, e.g. `bullpen v49: stretch-only toggle on the script editor`.
+- Apps must keep working fully offline. Any change that adds a network dependency to an app is a bug.
