@@ -20,7 +20,7 @@ function is(name, got, want) {
 const shown = id => `(function(){ var b=document.getElementById(${JSON.stringify(id)}); return !!b && b.style.display !== "none" && b.offsetParent !== null; })()`;
 
 (async () => {
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   const open = async path => {
     const ctx = await b.newContext({ viewport: { width: 1180, height: 900 }, serviceWorkers: "block" });

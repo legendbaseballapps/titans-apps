@@ -84,7 +84,7 @@ async function fileApp(b, appPath, seed, archKey) {
 
 (async () => {
   const rs = await serveReceiver(), as = await serveApp();
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   try {
     /* ---- Pitch Chart: the demo game, real, with notes for 2 arms */

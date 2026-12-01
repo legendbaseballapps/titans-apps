@@ -6,7 +6,7 @@ const SHOTS = process.env.SHOTS || "/tmp/claude-0/demo-shots";
 require("fs").mkdirSync(SHOTS, { recursive: true });
 let fails = 0; const ok = (c, m) => { console.log((c ? "  ok   " : "  FAIL ") + m); if (!c) fails++; };
 (async () => {
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   for (const scheme of ["light", "dark"]) {
     const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: "block", colorScheme: scheme });

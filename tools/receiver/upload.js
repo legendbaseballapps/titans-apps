@@ -326,7 +326,7 @@ async function part2() {
   const records = () => book.getSheetByName("Records").rows().length;
   const { srv, st } = await serve(rt);
   const asrv = await serveApp();
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     /* The shipped bullpen carries the REAL receiver URL. No test may ever reach it:
        Google's script hosts do not resolve inside this browser. */
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
@@ -515,7 +515,7 @@ async function part3() {
   const rt = freshRuntime(), book = rt.book("SEASON1");
   const { srv, st } = await serve(rt);
   const asrv = await serveApp();
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   const AK = "titans-offense-archive-v1";
   /* one game filed by v44: no rid, no level - a test game on Jim's iPad */
@@ -630,7 +630,7 @@ async function part4() {
   const rt = freshRuntime(), book = rt.book("SEASON1");
   const { srv, st } = await serve(rt);
   const asrv = await serveApp();
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   const KEY = "dugout-pitch-chart-v2", AK = "dugout-pitch-chart-archive-v1";
   try {

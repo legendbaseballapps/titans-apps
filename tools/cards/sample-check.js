@@ -19,7 +19,7 @@ const srv = http.createServer((req, res) => {
 });
 (async () => {
   await new Promise(r => srv.listen(PORT, r));
-  const br = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-proxy-server"] });
+  const br = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined, args: ["--no-proxy-server"] });
   try {
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const pg = await ctx.newPage();

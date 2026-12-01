@@ -18,7 +18,7 @@ const EXISTING = [
 ].join("\n");
 
 (async () => {
-  const b = await chromium.launch({ executablePath:"/opt/pw-browsers/chromium" });
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined });
   const pg = await (await b.newContext({ viewport:{width:1100,height:1500} })).newPage();
   const errs=[]; pg.on("pageerror",e=>errs.push(String(e)));
   /* Google Fonts is blocked by the local egress proxy and 404s are the harness's

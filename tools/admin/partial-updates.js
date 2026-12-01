@@ -10,7 +10,7 @@ function is(n,g,w){const ok=String(g)===String(w);
   console.log((ok?"  ok   ":"  FAIL ")+n.padEnd(46)+JSON.stringify(g)+(ok?"":"  (want "+JSON.stringify(w)+")"));
   if(!ok)fail++;}
 (async()=>{
- const b=await chromium.launch({executablePath:"/opt/pw-browsers/chromium"});
+ const b=await chromium.launch({executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined});
  const pg=await (await b.newContext({viewport:{width:1200,height:1600}})).newPage();
  const errs=[]; pg.on("pageerror",e=>errs.push(String(e)));
  const ev=js=>pg.evaluate(js);

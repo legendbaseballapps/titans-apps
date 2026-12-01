@@ -245,7 +245,7 @@ async function game(b) {
 }
 
 (async () => {
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   try { await offense(b); } catch (e) { console.log("  x  offense threw: " + e.stack); fails++; }
   try { await game(b); } catch (e) { console.log("  x  pitch chart threw: " + e.stack); fails++; }

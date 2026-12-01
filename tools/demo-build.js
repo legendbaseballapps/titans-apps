@@ -461,7 +461,7 @@ async function buildPen(b){
 }
 
 (async () => {
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   if (SHOTS){ await buildGame(b); await buildOffense(b); await buildPen(b); await b.close(); console.log("shots in " + SHOTS); return; }
   if (LIVE){

@@ -220,7 +220,7 @@ async function part2(b) {
 }
 
 (async () => {
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   try { await part1(b); } catch (e) { console.log("  x  part 1 threw: " + e.stack); fails++; }
   try { await part2(b); } catch (e) { console.log("  x  part 2 threw: " + e.stack); fails++; }

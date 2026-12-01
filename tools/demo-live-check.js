@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 const BASE = process.env.BASE || "http://localhost:8807", SHOTS = process.argv[2] || "";
 let fails = 0; const ok = (c, m) => { console.log((c ? "  ok   " : "  FAIL ") + m); if (!c) fails++; };
 (async () => {
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   const ctx = await b.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: "block" });
   const pg = await ctx.newPage(); const errs = [];

@@ -12,7 +12,7 @@ let fails = 0, checks = 0;
 const check = (name, got, want) => { checks++; const ok = String(got) === String(want);
   console.log((ok ? "  ok   " : "  MISS ") + name.padEnd(60) + got + (ok ? "" : "   (expected " + want + ")")); if (!ok) fails++; };
 (async () => {
-  const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium",
+  const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   for (const scheme of ["light", "dark"]) {
     console.log("\n" + scheme.toUpperCase());
