@@ -6,6 +6,8 @@
 # Node / test output
 node_modules/
 tools/swcache/site/
+# built by tools/cards/fixture.js from the demo games; holds real roster names
+tools/cards/fixture-sheet.json
 
 # Windows / editor junk
 Thumbs.db

@@ -3,7 +3,9 @@
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), { spawnSync } = require("child_process");
 const ROOT = path.join(__dirname, "..", "..");
-const SRC = fs.readFileSync(path.join(ROOT, "cards", "Code.gs"), "utf8");
+/* Line endings normalised: a Windows checkout has CRLF, and a target that spans two
+   lines ("\n  body += ...") would never match there. */
+const SRC = fs.readFileSync(path.join(ROOT, "cards", "Code.gs"), "utf8").replace(/\r\n/g, "\n");
 const M = [
   ["test mode emails the player", 'msg = {to: cfg.testTo, subject: "[TEST for "', 'msg = {to: m.to, subject: "[TEST for "'],
   ["admin guard always lets in", 'function guard_(e) {', 'function guard_(e) { return;'],
@@ -57,7 +59,7 @@ const M = [
   ["older Reflections tab not extended", 'sheet_(ss, "Reflections", REFL_HEAD);           /* adds', '/* adds'],
   ["page shows other players' cards", 'return s_(r.PlayerID) === pid && /^(sent|test)$/.test(s_(r.Status));', 'return /^(sent|test)$/.test(s_(r.Status));']
 ];
-const RSRC = fs.readFileSync(path.join(ROOT, "reflections", "Reflections.gs"), "utf8");
+const RSRC = fs.readFileSync(path.join(ROOT, "reflections", "Reflections.gs"), "utf8").replace(/\r\n/g, "\n");
 const RM = [
   ["coaches page skips the Coaches tab check", 'if (!coaches.length) return', 'if (false) return'],
   ["coaches page prints raw text", 'line_("START", r.Start)', '"<div>" + r.Start + "</div>"'],

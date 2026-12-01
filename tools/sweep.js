@@ -627,8 +627,11 @@ async function wipeOff(b) {
        'csvOf(O).split("\\n")[0].indexOf("PitcherCarried")>=0)+""', null, "true"],
     /* LAST in this list on purpose: it leaves the Order column hidden, which
        would break any check below it that clicks a lineup spot. */
-    /* An earlier check files a game, which clears the level (v45), so pick one. */
-    ["order collapses",  "#btnOrder",                     c("#chartCols"), 'if(!O.level) setLevel("Varsity"); showTab("chart");'],
+    /* An earlier check files a game, which clears the level (v45) and the rest of
+       Setup, so fill Setup again. Without it the Chart tab opens to the "not ready"
+       screen (Oct 20) and the Lineup button is hidden, which this check counted as
+       a failure for several releases. */
+    ["order collapses",  "#btnOrder",                     c("#chartCols"), 'if(!O.level) setLevel("Varsity"); ' + FILL_OFFENSE + '; showTab("chart");'],
     /* ---- the released roster (v36) ---- */
     /* Same file, same rule as the bullpen: roster.js ships with the app and is a
        read-out here. window.TITANS_ROSTER is a global set before the app's own
@@ -654,10 +657,13 @@ async function wipeOff(b) {
        ' if(!/Released roster/.test(t)) return t.slice(0,40);'+
        ' return (t.indexOf(window.TITANS_ROSTER_STAMP)>=0) ? "yes" : "no stamp"; })()',
        null, "yes"],
-    ["sample is called out",  null,
-       '(function(){ if(!window.TITANS_ROSTER_SAMPLE) return "not a sample file";'+
-       ' var t=document.getElementById("rosSrc").textContent;'+
-       ' return /[Dd]o not chart/.test(t) ? "yes" : "no warning"; })()',
+    /* Both ways round: a SAMPLE file must carry the "do not chart" warning, and the
+       real release must not. It used to return a miss whenever the file was not a
+       sample, so it could never pass on main, where the real roster lives. */
+    ["sample warning is right", null,
+       '(function(){ var t=document.getElementById("rosSrc").textContent, warned=/[Dd]o not chart/.test(t);'+
+       ' if(window.TITANS_ROSTER_SAMPLE) return warned ? "yes" : "no warning on a sample file";'+
+       ' return warned ? "the released roster says do not chart" : "yes"; })()',
        null, "yes"],
     /* READ-ONLY, not "mostly". One stray input is a way for an iPad to drift off
        the released list, which is the whole thing this prevents. */
@@ -785,7 +791,9 @@ async function wipeOff(b) {
     ["no duplicate fns",  null,              NO_DUPLICATE_FUNCTIONS, null, ""],
     ["no native dialogs", null,              NO_NATIVE_DIALOGS, null, "true"],
     ["stylesheet",       null,                            styled('.top'), null, "true"],
-    ["tab: chart",       "#tab-chart",                    'document.getElementById("v-chart").hidden+""'],
+    /* A fresh app has no pitcher, so since Oct 20 the Chart tab opens the "not
+       ready" screen instead of the chart. That screen is what the tap must show. */
+    ["tab: chart (not ready)", "#tab-chart",              'document.getElementById("v-gate").hidden+""'],
     ["tab: report",      "#tab-report",                   'document.getElementById("v-report").hidden+""'],
     ["tab: history",     "#tab-hist",                     'document.getElementById("v-hist").hidden+""'],
     ["back to setup",    "#tab-setup",                    'document.getElementById("v-setup").hidden+""'],
@@ -892,10 +900,13 @@ async function wipeOff(b) {
        ' if(!/Released roster/.test(t)) return t.slice(0,40);'+
        ' return (t.indexOf(window.TITANS_ROSTER_STAMP)>=0) ? "yes" : "no stamp: "+t.slice(0,60); })()',
        null, "yes"],
-    ["sample is called out",  null,
-       '(function(){ if(!window.TITANS_ROSTER_SAMPLE) return "not a sample file";'+
-       ' var t=document.getElementById("rosSrc").textContent;'+
-       ' return /[Dd]o not chart/.test(t) ? "yes" : "no warning"; })()',
+    /* Both ways round: a SAMPLE file must carry the "do not chart" warning, and the
+       real release must not. It used to return a miss whenever the file was not a
+       sample, so it could never pass on main, where the real roster lives. */
+    ["sample warning is right", null,
+       '(function(){ var t=document.getElementById("rosSrc").textContent, warned=/[Dd]o not chart/.test(t);'+
+       ' if(window.TITANS_ROSTER_SAMPLE) return warned ? "yes" : "no warning on a sample file";'+
+       ' return warned ? "the released roster says do not chart" : "yes"; })()',
        null, "yes"],
     ["mound pick sticks",  null, sticks('#rosterTbl [data-f="rid"]'),
        'document.getElementById("tab-setup").click();', "stuck"],

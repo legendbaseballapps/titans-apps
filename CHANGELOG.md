@@ -50,6 +50,16 @@ is only for app code.
 
 ## Apps Script setup
 
+### The sweep is at zero; the card tests run on Windows · Dec 1, 2026
+
+**Headline:** the sweep's 4 standing failures are fixed, so a red sweep means something again, and the card suites run on Jim's laptop.
+
+- **Why they failed:** none was an app bug. The two "sample is called out" checks returned a miss whenever the roster was not a SAMPLE, so they could never pass on `main`. "order collapses" (Offense) and "tab: chart" (Bullpen) tapped controls that the Oct 20 "not ready" screen hides until Setup is done.
+- **Now:** "sample warning is right" checks both ways (a sample must warn, the release must not). "order collapses" fills Setup again before tapping. "tab: chart (not ready)" expects the not-ready screen on an empty app. Sweep: 208 controls, no failures.
+- **Broken on purpose, each caught (1 failure each):** the released roster's banner saying do not chart; a dead Lineup button; a not-ready screen that never shows. Apps restored after each.
+- **Card tests:** `tools/cards/fixture-sheet.json` built with `node tools/cards/fixture.js`; `cards.js` 287 checks pass (Reflections read from `reflections/`). `mutate.js` now 52 of 52: one target spans two lines and never matched on a Windows (CRLF) checkout, so it reads the source with line endings normalised.
+- **`.gitignore`:** the fixture is now ignored. It is rebuilt from the demo games and holds real roster names, so it must never be committed.
+
 ### clasp for every Apps Script project · Dec 1, 2026
 
 **Headline:** the receiver, player cards, reflections and dashboard now push from the repo with clasp, and the live code was checked against the repo first: all four match.
