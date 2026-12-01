@@ -2,7 +2,8 @@
    actual file — title rows above the header, columns in the wrong order, a stray
    blank row, a class written as a number. */
 const { chromium } = require("playwright");
-const F = "/home/claude/pgtest/fixtures/";
+/* pgtest/ sits beside the repo (see README.txt), not inside it. */
+const F = require("path").join(__dirname, "..", "..", "..", "pgtest", "fixtures") + require("path").sep;
 let fail = 0;
 function is(n,g,w){ const ok=String(g)===String(w);
   console.log((ok?"  ok   ":"  FAIL ")+n.padEnd(44)+JSON.stringify(g)+(ok?"":"  (want "+JSON.stringify(w)+")"));

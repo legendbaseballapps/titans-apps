@@ -18,9 +18,11 @@ from openpyxl.formatting.rule import FormulaRule
 # Run with no arguments to build the blank template. Pass --names FILE.tsv (last,
 # first, note per line) and --out PATH to build a filled-in roster from it: the
 # example rows are left out, since real data is already there to look at.
-import argparse
+import argparse, os
 ap = argparse.ArgumentParser()
-ap.add_argument("--out", default="/home/claude/Titans-Roster-Template.xlsx")
+# Default: beside the repo, not in it (a filled-in roster holds real names).
+ap.add_argument("--out", default=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                "..", "..", "..", "Titans-Roster-Template.xlsx")))
 ap.add_argument("--names", default=None, help="TSV: last, first, note")
 ap.add_argument("--title", default="LEGEND TITANS \u2014 PROGRAM ROSTER")
 A = ap.parse_args()

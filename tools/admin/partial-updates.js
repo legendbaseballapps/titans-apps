@@ -5,6 +5,8 @@
        typed in between are not wiped by a jersey-only file.
    Run it the same way as the other admin suites - see README.txt. */
 const { chromium } = require("playwright");
+/* pgtest/ sits beside the repo (see README.txt), not inside it. */
+const F = require("path").join(__dirname, "..", "..", "..", "pgtest", "fixtures");
 let fail=0;
 function is(n,g,w){const ok=String(g)===String(w);
   console.log((ok?"  ok   ":"  FAIL ")+n.padEnd(46)+JSON.stringify(g)+(ok?"":"  (want "+JSON.stringify(w)+")"));
@@ -20,7 +22,7 @@ function is(n,g,w){const ok=String(g)===String(w);
  await pg.reload({waitUntil:"load"}); await pg.waitForTimeout(700);
 
  console.log("\nSTEP 1 — the roster as it stands today, names only");
- await pg.setInputFiles("#fileCsv","/home/claude/pgtest/fixtures/jim2627.xlsx");
+ await pg.setInputFiles("#fileCsv",require("path").join(F, "jim2627.xlsx"));
  await pg.waitForTimeout(2200);
  is("78 players", await ev('document.querySelectorAll("#rows tr").length'), 78);
 
@@ -56,7 +58,7 @@ function is(n,g,w){const ok=String(g)===String(w);
    '[].map.call(document.querySelectorAll("#rows .idc"),function(c){return c.textContent}).join("|")');
 
  console.log("\nSTEP 3 — spring: upload a jersey file with NO class column");
- await pg.setInputFiles("#fileCsv","/home/claude/pgtest/fixtures/spring-jerseys.xlsx");
+ await pg.setInputFiles("#fileCsv",require("path").join(F, "spring-jerseys.xlsx"));
  await pg.waitForTimeout(1400);
  is("nobody added", await ev('document.querySelectorAll("#rows tr").length'), 78);
  is("  reported as updates only", await ev(

@@ -4,12 +4,17 @@ These test "Titans Roster Manager.html", which lives one folder up from this rep
 and is NOT part of it. They need a small harness first, because the Manager loads
 SheetJS from cdnjs and the sandbox these run in blocks that host:
 
+Run these steps from the folder that holds titans-apps (on Jim's laptop, C:\dev).
+pgtest/ goes there, beside the repo; every script finds it from its own location,
+so the folder you run a script from does not matter after that.
+
   1. mkdir -p pgtest/admin pgtest/fixtures
   2. npm install xlsx@0.18.5 --no-save
      cp node_modules/xlsx/dist/xlsx.full.min.js pgtest/admin/
   3. Copy the Manager to pgtest/admin/index.html, replacing the cdnjs URL in its
      <script src> with just "xlsx.full.min.js".
-  4. python3 make-fixtures.py        (writes pgtest/fixtures/*.xlsx)
+  4. python3 titans-apps/tools/admin/make-fixtures.py   (writes pgtest/fixtures/*.xlsx;
+     needs openpyxl: pip install openpyxl)
   5. cd pgtest && python3 -m http.server 8808 &
   6. node ../titans-apps/tools/admin/roster-manager.js
      node ../titans-apps/tools/admin/excel-uploads.js

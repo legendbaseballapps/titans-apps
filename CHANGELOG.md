@@ -50,6 +50,15 @@ is only for app code.
 
 ## Apps Script setup
 
+### Tools find their files from the repo, not the old sandbox · Dec 1, 2026
+
+**Headline:** the demo page builder and the Roster Manager tools no longer point at `/home/claude/...`, so they run on Jim's laptop.
+
+- `tools/demo-page.py` reads and writes inside the repo from its own location, as UTF-8 (Windows would otherwise use cp1252). Run from another folder, it rebuilt `demo/index.html` with no content change.
+- The Roster Manager suites (`excel-uploads.js`, `template-roundtrip.js`, `partial-updates.js`) and `make-fixtures.py` use `pgtest/` beside the repo (`C:\dev\pgtest`), as `tools/admin/README.txt` already laid out.
+- `extract-names.py` and `make-template.py` read and write beside the repo by default, never inside it, because their files hold real names. `extract-names.py` takes `--spring`, `--fall` and `--out`.
+- Checked: no old sandbox path left in `tools/`, every file passes a syntax check. The Roster Manager suites were not run: the Manager is not on this laptop yet, and `make-fixtures.py` needs `openpyxl`.
+
 ### The sweep is at zero; the card tests run on Windows · Dec 1, 2026
 
 **Headline:** the sweep's 4 standing failures are fixed, so a red sweep means something again, and the card suites run on Jim's laptop.

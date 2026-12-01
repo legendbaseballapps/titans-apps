@@ -12,14 +12,22 @@ Two things make this more than a copy-paste:
    spellings are one kid is exactly the identity bug the split was meant to stop —
    except in reverse.
 """
+import argparse
 import io
+import os
 import re
 import unicodedata
 import openpyxl
 
-UP = "/root/.claude/uploads/4c3e240e-fb17-5305-80df-89ee76eb8793/"
-SPRING = UP + "4bf65f9e-Legend_Consolidated_Spring_Stats_2026.xlsx"
-FALL = UP + "9505fb5f-2026_Fall_Baseball_Roster_-_Team_Assignments.xlsx"
+# The two workbooks and the output hold real names, so they live BESIDE the repo,
+# never in it (the repo is public). Pass --spring / --fall / --out to use others.
+BESIDE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+ap = argparse.ArgumentParser()
+ap.add_argument("--spring", default=os.path.join(BESIDE, "Legend_Consolidated_Spring_Stats_2026.xlsx"))
+ap.add_argument("--fall", default=os.path.join(BESIDE, "2026_Fall_Baseball_Roster_-_Team_Assignments.xlsx"))
+ap.add_argument("--out", default=os.path.join(BESIDE, "roster_names.tsv"))
+args = ap.parse_args()
+SPRING, FALL, OUTFILE = args.spring, args.fall, os.path.normpath(args.out)
 
 
 def clean(v):
@@ -129,7 +137,7 @@ for L in sorted(shared):
     print("  %-14s %s" % (shared[L][0]["last"],
                           ", ".join(p["first"] or "(no first)" for p in shared[L])))
 
-io.open("/home/claude/roster_names.tsv", "w", encoding="utf-8").write(
+io.open(OUTFILE, "w", encoding="utf-8").write(
     "".join("%s\t%s\t%s\n" % (rows[k]["last"], rows[k]["first"], "; ".join(rows[k]["src"]))
             for k in sorted(order, key=lambda k: (rows[k]["last"].lower(), rows[k]["first"].lower()))))
-print("\nwrote /home/claude/roster_names.tsv")
+print("\nwrote " + OUTFILE)

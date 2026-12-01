@@ -8,7 +8,8 @@ class written as a number, a name with a comma in it.
 import os
 import openpyxl
 
-OUT = "pgtest/fixtures"
+# pgtest/ sits beside the repo (see README.txt), whatever folder this is run from.
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "pgtest", "fixtures")
 os.makedirs(OUT, exist_ok=True)
 
 
