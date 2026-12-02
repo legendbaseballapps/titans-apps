@@ -1061,7 +1061,7 @@ async function wipeOff(b) {
     ["mound picks off roster", null,
        '[].map.call(document.querySelectorAll("#rosterTbl thead th"),'+
        'function(o){return o.textContent.trim()}).join("|")',
-       null, "#|Pitcher|PitchSafe 0–100|Stretch only|Runs|"],
+       null, "#|Pitcher|Stretch only|Runs|"],
     ["no jersey field",   null,
        'document.querySelectorAll(\'#rosterTbl [data-f="num"]\').length+""', null, "0"],
     ["picker offers the release", null,

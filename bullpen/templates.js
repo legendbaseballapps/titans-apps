@@ -28,7 +28,7 @@
 
    Getting loose is NOT in these scripts. The first charted pitch is one he is
    trying to execute, so every number in the report means something. Count his
-   warm-up separately against PitchSafe.
+   warm-up separately.
 
    CB covers every breaking ball. A slider guy throws his slider on a CB row —
    it is too pitcher-specific to script. The export cannot tell them apart.

@@ -17,7 +17,7 @@ old one — tap the amber stamp to fix it.
 
 | App | Source & folder | Live on GitHub Pages |
 |---|---|---|
-| **Bullpen Chart** | **v48** | **v48 live Nov 16** (Jim pushed it: Live ABs laid out like the Pitch Chart; with v47, the Live AB call pad). Before Jan 8: open it online on each iPad and check the header says v48 | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
+| **Bullpen Chart** | **v49** (Dec 2: PitchSafe removed; not pushed yet) | **v48 live Nov 16** (Jim pushed it: Live ABs laid out like the Pitch Chart; with v47, the Live AB call pad). Before Jan 8: open it online on each iPad and check the header says v48 | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
 | **Pitch Chart** (game) | **v38** | **v38 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v37, the opponent list picked on Setup) |
 | **Offense Chart** | **v56** | **v56 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v55, the opponent list picked on Setup) |
 | **Receiver** | **receiver 4** | Redeploy as a new version of the same deployment (URL and key unchanged). Includes receiver 3 (game notes) |
@@ -320,6 +320,17 @@ is only for app code.
 - Tests: `tools/cards/fixture.js` builds a stand-in Sheet through the real apps and receiver; `tools/cards/cards.js` (173 checks), `tools/cards/mutate.js` (27 of 27 bugs caught), `tools/cards/page-check.js` (24 checks in a browser at phone width). `tools/receiver/mock-gas.js` gained MailApp, HtmlService, ScriptApp, Session and UrlFetchApp stand-ins; `upload.js` still 215 of 215.
 
 ## Bullpen Chart
+
+### v49 · Dec 2, 2026
+**Headline:** PitchSafe is gone from the Bullpen Chart. We are not using it this season.
+
+- **Why:** Jim, Dec 2: *"We will not be using PitchSafe this year."*
+- **Setup:** the pitchers table loses its PitchSafe 0–100 column. It now reads Pitcher, Stretch only, Runs.
+- **Chart, Report and History:** no PitchSafe pill on the pitcher, and no PitchSafe in the text report.
+- **Export and upload:** the **PitchSafe** column is dropped. The receiver maps columns by name, so new sessions leave that column blank in the Sheet; rows already there keep their numbers. No receiver, card or dashboard change (none of them read it).
+- **Sessions already on an iPad:** a number typed before v49 stays in the saved data but is no longer shown or sent. A filed session re-uploaded because its notes changed goes up without it.
+- **Guide:** the Pitchers line and the "recorded, not enforced" note no longer mention PitchSafe. `templates.js` drops "against PitchSafe" from its warm-up note (comment only).
+- **Unchanged:** the Pitch Chart and Offense Chart never had PitchSafe.
 
 ### v48 · Nov 16, 2026
 **Headline:** Live ABs look and work like the Pitch Chart: one way to chart a live at-bat in both apps.
