@@ -17,7 +17,7 @@ old one — tap the amber stamp to fix it.
 
 | App | Source & folder | Live on GitHub Pages |
 |---|---|---|
-| **Bullpen Chart** | **v49** (Dec 2: PitchSafe removed; not pushed yet) | **v48 live Nov 16** (Jim pushed it: Live ABs laid out like the Pitch Chart; with v47, the Live AB call pad). Before Jan 8: open it online on each iPad and check the header says v48 | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
+| **Bullpen Chart** | **v49** (Dec 2: PitchSafe removed) | **v49 pushed Dec 2, not live yet** (the Pages build for it got stuck in GitHub's Actions outage; this commit starts a new one). Until it lands, the site serves **v48** (live Nov 16: Live ABs laid out like the Pitch Chart). Before Jan 8: open it online on each iPad and check the header says v49 | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
 | **Pitch Chart** (game) | **v38** | **v38 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v37, the opponent list picked on Setup) |
 | **Offense Chart** | **v56** | **v56 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v55, the opponent list picked on Setup) |
 | **Receiver** | **receiver 4** | Redeploy as a new version of the same deployment (URL and key unchanged). Includes receiver 3 (game notes) |
