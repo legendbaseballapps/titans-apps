@@ -54,7 +54,7 @@ UPDATING AN APP LATER
       offense/sw.js   titans-offense-v1 -> v2
   Without that change the iPads keep serving the old cached copy. The three
   apps cache separately, so updating one never disturbs the others.
-  Then run: python3 tools/version-audit.py
+  Then run: python tools/version-audit.py
 
 
 BULLPEN SCRIPT TEMPLATES
@@ -120,12 +120,12 @@ WHEN I CHANGE AN APP, FIVE PLACES MOVE TOGETHER
   "v27 =/= v28 -- tap to fix" on every iPad, and tapping it cannot clear it.
 
   Update CHANGELOG.md first, while you remember what changed. Then:
-      python3 tools/version-audit.py
+      python tools/version-audit.py
   which checks all five, for all three apps, and names what disagrees.
 
 BEFORE EVERY PUSH, RUN THE TEST SCRIPTS
-  python3 tools/version-audit.py   every version location agrees (needs no server)
-  python3 -m http.server 8807 &
+  python tools/version-audit.py    every version location agrees (needs no server)
+  python -m http.server 8807 &
   node tools/sweep.js              every control still does something
   node tools/roster-states.js      the four roster states, in all three apps
   sweep.js stays green through a bug that silently breaks roster identity, which

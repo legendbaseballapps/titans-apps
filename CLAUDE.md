@@ -43,8 +43,8 @@ For each of `bullpen`, `game`, `offense`:
 ### Before every push to main
 Run, from the repo root, and stop if anything is red:
 ```
-python3 tools/version-audit.py      # all five version spots agree, all three apps
-python3 -m http.server 8807 &       # then:
+python tools/version-audit.py       # all five version spots agree, all three apps
+python -m http.server 8807 &        # then:
 node tools/sweep.js                  # every control still does something
 node tools/roster-states.js          # the four roster states in all three apps
 ```

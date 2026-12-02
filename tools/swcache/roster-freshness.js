@@ -85,8 +85,10 @@ function up() {
     s.on("error", () => resolve(false));
   });
 }
+/* Windows has no real python3 (only the Microsoft Store stand-in), so use python there. */
+const PY = process.platform === "win32" ? "python" : "python3";
 async function startServer() {
-  srv = spawn("python3", [path.join(DIR, "server.py"), String(PORT)], { stdio: "ignore", detached: true });
+  srv = spawn(PY, [path.join(DIR, "server.py"), String(PORT)], { stdio: "ignore", detached: true });
   for (let i = 0; i < 40; i++) { if (await up()) return; await sleep(100); }
   throw new Error("server did not start");
 }
