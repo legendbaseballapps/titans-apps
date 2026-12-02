@@ -17,7 +17,7 @@ old one — tap the amber stamp to fix it.
 
 | App | Source & folder | Live on GitHub Pages |
 |---|---|---|
-| **Bullpen Chart** | **v50** (Dec 2: the Pre-Game routine; not pushed yet) | **v49 live Dec 2** (checked: the live index, sw.js and guide all say v49, and no PitchSafe column. The first Pages build got stuck in GitHub's Actions outage; the next push built it). Before Jan 8: open it online on each iPad and check the header says v49 | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
+| **Bullpen Chart** | **v50** (Dec 2: the Pre-Game routine) | **v50 live Dec 2** (checked: the live index, sw.js and guide all say v50, and templates.js lists Pre-Game fifth; v49, PitchSafe removed, went live earlier the same day). Before Jan 8: open it online on each iPad and check the header says v50 | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
 | **Pitch Chart** (game) | **v38** | **v38 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v37, the opponent list picked on Setup) |
 | **Offense Chart** | **v56** | **v56 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v55, the opponent list picked on Setup) |
 | **Receiver** | **receiver 4** | Redeploy as a new version of the same deployment (URL and key unchanged). Includes receiver 3 (game notes) |
