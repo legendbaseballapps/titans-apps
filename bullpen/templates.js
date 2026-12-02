@@ -1,6 +1,6 @@
 /* Legend Titans — bullpen script templates
    ----------------------------------------
-   Four-week winter progression. Every mound loads the same one, which is the
+   Four-week winter progression, plus a pre-game routine (v50). Every mound loads the same one, which is the
    only reason the Report tab's ranking means anything.
 
    THE ONE THING TO KNOW: the weeks are strictly cumulative. Every call in
@@ -22,6 +22,14 @@
      3  Holding Runners          35  + the slide step
      4  Hitter's Counts          40  + change-up off the slide step,
                                      + 2-0 breaking ball
+     5  Pre-Game                 15  NOT part of the progression: the pen
+                                     he throws before he starts a game.
+                                     FB first, then each secondary, the
+                                     stretch, a pretend leadoff hitter,
+                                     and it ends on a fastball. It counts
+                                     like any pen: execution in those 15
+                                     matters. Its own calls, so the
+                                     cumulative rule above is weeks 1-4.
 
    The name goes into the Template column of every export row. Since it carries
    no week number, sort a merged file by Date, not by Template.
@@ -47,5 +55,6 @@ window.TITANS_BULLPEN_TEMPLATES = [
   {name:"Fastball Command", code:"TBP1.W1s0LCJGQiIsIlciLDUsIiJdLFs0LCJGQiIsIlciLDMsIiJdLFs0LCJGQiIsIlciLDIsIiJdLFsyLCJDSCIsIlciLDUsIiJdLFsyLCJDSCIsIlciLDMsIiJdLFszLCJDSCIsIlciLDAsIjIwIl0sWzMsIkNIIiwiVyIsNiwiMksiXSxbMywiRkIiLCJXIiw3LCIySyJdXQ"},
   {name:"Breaking Ball & Stretch", code:"TBP1.W1s0LCJGQiIsIlciLDUsIiJdLFs0LCJGQiIsIlciLDMsIiJdLFs0LCJGQiIsIlciLDIsIiJdLFsyLCJDSCIsIlciLDUsIiJdLFsyLCJDSCIsIlciLDMsIiJdLFszLCJDQiIsIlMiLDUsIiJdLFszLCJDSCIsIlciLDAsIjIwIl0sWzIsIkZCIiwiUyIsNSwiUjEiXSxbMywiQ0giLCJXIiw2LCIySyJdLFszLCJGQiIsIlciLDcsIjJLIl1d"},
   {name:"Holding Runners", code:"TBP1.W1s0LCJGQiIsIlciLDUsIiJdLFs0LCJGQiIsIlciLDMsIiJdLFs0LCJGQiIsIlciLDIsIiJdLFsyLCJDSCIsIlciLDUsIiJdLFsyLCJDSCIsIlciLDMsIiJdLFszLCJDQiIsIlMiLDUsIiJdLFszLCJDSCIsIlciLDAsIjIwIl0sWzIsIkZCIiwiUyIsNSwiUjEiXSxbMywiRkIiLCJTUyIsNSwiUjIiXSxbMywiQ0giLCJXIiw2LCIySyJdLFsyLCJDQiIsIlMiLDYsIjJLIl0sWzMsIkZCIiwiVyIsNywiMksiXV0"},
-  {name:"Hitter's Counts", code:"TBP1.W1s0LCJGQiIsIlciLDUsIiJdLFs0LCJGQiIsIlciLDMsIiJdLFs0LCJGQiIsIlciLDIsIiJdLFsyLCJDSCIsIlciLDUsIiJdLFsyLCJDSCIsIlciLDMsIiJdLFszLCJDQiIsIlMiLDUsIiJdLFszLCJDSCIsIlNTIiw1LCIiXSxbMywiQ0giLCJXIiwwLCIyMCJdLFsyLCJDQiIsIlMiLDAsIjIwIl0sWzIsIkZCIiwiUyIsNSwiUjEiXSxbMywiRkIiLCJTUyIsNSwiUjIiXSxbMywiQ0giLCJXIiw2LCIySyJdLFsyLCJDQiIsIlMiLDYsIjJLIl0sWzMsIkZCIiwiVyIsNywiMksiXV0"}
+  {name:"Hitter's Counts", code:"TBP1.W1s0LCJGQiIsIlciLDUsIiJdLFs0LCJGQiIsIlciLDMsIiJdLFs0LCJGQiIsIlciLDIsIiJdLFsyLCJDSCIsIlciLDUsIiJdLFsyLCJDSCIsIlciLDMsIiJdLFszLCJDQiIsIlMiLDUsIiJdLFszLCJDSCIsIlNTIiw1LCIiXSxbMywiQ0giLCJXIiwwLCIyMCJdLFsyLCJDQiIsIlMiLDAsIjIwIl0sWzIsIkZCIiwiUyIsNSwiUjEiXSxbMywiRkIiLCJTUyIsNSwiUjIiXSxbMywiQ0giLCJXIiw2LCIySyJdLFsyLCJDQiIsIlMiLDYsIjJLIl0sWzMsIkZCIiwiVyIsNywiMksiXV0"},
+  {name:"Pre-Game", code:"TBP1.W1sxLCJGQiIsIlciLDQsIiJdLFsxLCJGQiIsIlciLDUsIiJdLFsxLCJGQiIsIlciLDMsIiJdLFsxLCJGQiIsIlciLDUsIiJdLFsxLCJGQiIsIlciLDMsIiJdLFsxLCJDSCIsIlciLDUsIiJdLFsxLCJDSCIsIlciLDQsIiJdLFsxLCJDQiIsIlciLDUsIiJdLFsxLCJDQiIsIlMiLDYsIiJdLFsxLCJGQiIsIlMiLDUsIlIxIl0sWzEsIkZCIiwiU1MiLDMsIlIyIl0sWzEsIkNIIiwiUyIsNSwiIl0sWzEsIkZCIiwiVyIsNCwiIl0sWzEsIkNCIiwiVyIsNiwiMksiXSxbMSwiRkIiLCJXIiw3LCIySyJdXQ"}
 ];

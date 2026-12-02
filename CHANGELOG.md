@@ -17,7 +17,7 @@ old one — tap the amber stamp to fix it.
 
 | App | Source & folder | Live on GitHub Pages |
 |---|---|---|
-| **Bullpen Chart** | **v49** (Dec 2: PitchSafe removed) | **v49 live Dec 2** (checked: the live index, sw.js and guide all say v49, and no PitchSafe column. The first Pages build got stuck in GitHub's Actions outage; the next push built it). Before Jan 8: open it online on each iPad and check the header says v49 | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
+| **Bullpen Chart** | **v50** (Dec 2: the Pre-Game routine; not pushed yet) | **v49 live Dec 2** (checked: the live index, sw.js and guide all say v49, and no PitchSafe column. The first Pages build got stuck in GitHub's Actions outage; the next push built it). Before Jan 8: open it online on each iPad and check the header says v49 | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
 | **Pitch Chart** (game) | **v38** | **v38 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v37, the opponent list picked on Setup) |
 | **Offense Chart** | **v56** | **v56 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v55, the opponent list picked on Setup) |
 | **Receiver** | **receiver 4** | Redeploy as a new version of the same deployment (URL and key unchanged). Includes receiver 3 (game notes) |
@@ -320,6 +320,15 @@ is only for app code.
 - Tests: `tools/cards/fixture.js` builds a stand-in Sheet through the real apps and receiver; `tools/cards/cards.js` (173 checks), `tools/cards/mutate.js` (27 of 27 bugs caught), `tools/cards/page-check.js` (24 checks in a browser at phone width). `tools/receiver/mock-gas.js` gained MailApp, HtmlService, ScriptApp, Session and UrlFetchApp stand-ins; `upload.js` still 215 of 215.
 
 ## Bullpen Chart
+
+### v50 · Dec 2, 2026
+**Headline:** a fifth routine, **Pre-Game**: the 15-pitch bullpen a pitcher throws before he starts a game.
+
+- **Why:** Jim, Dec 2: script 5, called Pre-Game, 15 pitches. It counts toward his numbers like any pen (*"We want them to begin to learn that execution efficiency in that time matters a lot"*). The elevated pitch is up and middle, never up and away.
+- **The shape:** fastball first, then find each secondary, then the stretch, then a pretend leadoff hitter, ending on a fastball. 1–5 FB wind-up (middle-down, then down & away and down & in twice each); 6–8 CH down & away, CH middle-down, CB down & away; 9 CB from the stretch below the zone; 10 FB stretch down & away with a runner on 1B; 11 FB slide step down & in with a runner on 2B; 12 CH stretch down & away; 13 FB middle-down (strike one); 14 CB below the zone, 2 strikes; 15 FB above the zone, 2 strikes (the same finish as the four weekly routines). 8 FB, 3 CH, 4 CB.
+- **Not part of the weekly sequence.** The four winter routines stay cumulative (every call in week 1 is still in week 4). Pre-Game stands apart, so it does not carry their calls. Its name goes into the Template column, so the dashboard and a merged file can tell a pre-game pen from a practice pen.
+- **Where:** `templates.js` (fifth in the dropdown, after Hitter's Counts). The guide's Templates section lists five. The sweep's template check expects five names.
+- **Unchanged:** the four weekly routines, their codes and script IDs.
 
 ### v49 · Dec 2, 2026
 **Headline:** PitchSafe is gone from the Bullpen Chart. We are not using it this season.

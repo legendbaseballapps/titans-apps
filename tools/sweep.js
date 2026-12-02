@@ -825,7 +825,7 @@ async function wipeOff(b) {
     ["column order",      null,
        '[].map.call(document.querySelectorAll(\'#scriptTbl tbody tr[data-i="0"] [data-f]\'),'+
        'function(o){return o.getAttribute("data-f")}).join("|")', null, "ws|type|spot|sit"],
-    /* The four routines are the only scripts that ship now. */
+    /* The five routines are the only scripts that ship now (Pre-Game added in v50). */
     /* The only control in the app that destroys data. It must exist, and it must
        be the guarded kind - a bare click with no dialog would be the bug. */
     ["reset button",      null,
@@ -833,7 +833,7 @@ async function wipeOff(b) {
     ["templates listed",  null,
        '[].map.call(document.querySelectorAll("#tplPick option"),'+
        'function(o){return o.textContent.trim()}).slice(1).join(" / ")', null,
-       "Fastball Command / Breaking Ball & Stretch / Holding Runners / Hitter\'s Counts"],
+       "Fastball Command / Breaking Ball & Stretch / Holding Runners / Hitter\'s Counts / Pre-Game"],
     /* ---- live AB mode (v22). LAST in this list: it switches the pitcher out of
        script mode, which changes the whole chart screen. ---- */
     ["three modes",       null,
