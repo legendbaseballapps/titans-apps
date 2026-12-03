@@ -22,7 +22,7 @@
    the program goals. Every number here comes from the Sheet; Config can change any goal,
    any 2026 rate, any team's share of 150 and each level's games on the schedule. */
 
-var VERSION = "dashboard 2.0.5 (Nov 2026)";
+var VERSION = "dashboard 2.1 (Dec 2026)";
 
 var LEVELS = ["Varsity", "JV", "Sophomore", "Freshman"];
 /* Winter is a comments-only level (Nov 2026, Jim): a pitcher whose Level is blank or "Winter" gets a Winter

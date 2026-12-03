@@ -705,6 +705,47 @@ function teamTable(lv) {
   if (!rows) rows = '<tr><td colspan="13" class="nyp" style="text-align:left">No pitchers yet. Pitchers show up here after their first bullpen or game.</td></tr>';
   return '<section class="card"><h2>Pitchers vs ' + SEASON + ' goals <small>' + lv + ' games only · tap a pitcher to open his Players page</small></h2><div class="scroll"><table>' + head + rows + "</table></div></section>";
 }
+/* 2.1: Pre-Game -> Live ABs. A winter day he threw the Pre-Game routine and then live ABs, married up
+   by pitcher and date: one bullpen session that went live (v51 Go live, split by Mode in the model) or a
+   pen on one iPad and live ABs on another. Same grade as everywhere: on or next to the called spot. */
+var PREGAME = "Pre-Game";
+function pgDays(p) {
+  var by = {};
+  p.pens.forEach(function (s) { if (s.tpl === PREGAME) (by[s.d] || (by[s.d] = {d: s.d, pre: [], live: []})).pre.push(s); });
+  p.live.forEach(function (s) { if (by[s.d]) by[s.d].live.push(s); });
+  return Object.keys(by).sort().map(function (d) {
+    var x = by[d]; if (!x.live.length) return null;
+    x.a = pool(x.pre); x.b = pool(x.live);
+    x.delta = x.a == null || x.b == null ? null : Math.round(x.b) - Math.round(x.a);
+    var pts = 0, bf = 0; x.live.forEach(function (s) { if (s.ao3) { pts += s.ao3[0]; bf += s.ao3[1]; } });
+    x.ao3 = bf ? pts / bf : null;
+    return x;
+  }).filter(Boolean);
+}
+function pts0(v) { return v == null ? "–" : (v > 0 ? "+" : "") + v + " pts"; }
+function pgCell(v, goal) { return v == null ? "<td>–</td>" : '<td><span class="cell">' + Math.round(v) + '%<i class="' + (Math.round(v) >= goal ? "ok" : "ring") + ' sm"></i></span></td>'; }
+function pregameStaff(list) {
+  var rows = list.map(function (p) {
+    var days = pgDays(p); if (!days.length) return null;
+    var pre = [], live = []; days.forEach(function (x) { pre = pre.concat(x.pre); live = live.concat(x.live); });
+    var a = pool(pre), b = pool(live), d = a == null || b == null ? null : Math.round(b) - Math.round(a);
+    return {p: p, n: days.length, a: a, b: b, d: d, last: days[days.length - 1].delta};
+  }).filter(Boolean).sort(function (x, y) { return (y.d == null ? -999 : y.d) - (x.d == null ? -999 : x.d); });
+  var head = '<section class="card"><h2>Pre-Game → Live ABs <small>a Pre-Game pen and live ABs the same day · how much of the pen he carries into the at-bats</small></h2>';
+  if (!rows.length) return head + '<p class="note" style="margin:0">No Pre-Game days yet. Chart the Pre-Game routine and then live ABs the same day, on one iPad with Go live or on two, and they show up here.</p></section>';
+  return head + '<div class="scroll"><table><tr><th>Pitcher</th><th>Cl</th><th>Days</th><th>Pre-Game</th><th>Live ABs</th><th>Change</th><th>Last day</th></tr>' +
+    rows.map(function (r) {
+      return '<tr class="click" data-open="' + esc(r.p.id) + '" tabindex="0">' + nameCell(r.p) + "<td>" + r.p.cl + "</td><td>" + r.n + "</td>" + pgCell(r.a, LADDER.pen) + pgCell(r.b, LADDER.live) +
+        "<td>" + pts0(r.d) + "</td><td>" + pts0(r.last) + "</td></tr>";
+    }).join("") + '</table></div><p class="note">Execution on or next to the called spot, pitches added up over his Pre-Game days. Change is live minus Pre-Game: closer to zero means more of the pen made it into the at-bats.</p></section>';
+}
+function pregamePlayer(o) {
+  var days = pgDays(o.first); if (!days.length) return "";
+  return '<section class="card"><h2>Pre-Game → Live ABs <small>same day · on or next to the called spot</small></h2><div class="scroll"><table><tr><th>Date</th><th>Pre-Game</th><th>Live ABs</th><th>Change</th><th>AO3+ pts / AB</th></tr>' +
+    days.map(function (x) {
+      return "<tr><td>" + sd(x.d) + "</td>" + pgCell(x.a, LADDER.pen) + pgCell(x.b, LADDER.live) + "<td>" + pts0(x.delta) + "</td><td>" + (x.ao3 == null ? "–" : x.ao3.toFixed(2)) + "</td></tr>";
+    }).join("") + "</table></div></section>";
+}
 /* winter: the same arms, graded on the called spot in pens and live ABs */
 function pct0(v) { return v == null ? "–" : Math.round(v) + "%"; }
 function winterTable(lv, list) {
@@ -1450,7 +1491,7 @@ function winterView(lv) {
 function winterTeam(g) {
   var list = wstaff(g);
   return '<div class="titlerow"><div><h1>' + (g === "All" ? "Winter staff" : clsName(g) + " · Winter staff") + '</h1><p class="sub">' + list.length + (list.length === 1 ? " pitcher · " : " pitchers · ") + winterSpan(list) + "</p></div>" + KEY + "</div>" +
-    '<div class="stack">' + winterTable("", list) + pensByWeek("", list, g === "All" ? "Whole staff" : clsName(g)) + "</div>";
+    '<div class="stack">' + winterTable("", list) + pregameStaff(list) + pensByWeek("", list, g === "All" ? "Whole staff" : clsName(g)) + "</div>";
 }
 function winterPlayers(g) {
   var groups = g === "All" ? ["Sr", "Jr", "So", "Fr"] : [g];
@@ -1673,7 +1714,7 @@ function hLowNote_(o, you) {
 }
 function secPitching_(o) {
   var p = o.p;
-  return hLowNote_(o) + seasonTable(p) + gameLog(p) + playerLadder(p, false) + '<div class="cols">' + missPattern(p) + pitchMix(p) + "</div>" + reflections(p, 5, false, o.h ? "pitching" : "") + winterLog(p);
+  return hLowNote_(o) + seasonTable(p) + gameLog(p) + playerLadder(p, false) + pregamePlayer(p) + '<div class="cols">' + missPattern(p) + pitchMix(p) + "</div>" + reflections(p, 5, false, o.h ? "pitching" : "") + winterLog(p);
 }
 function secHitting_(o) { return hseason(o.h) + '<div class="cols">' + hqab(o.h) + hswings(o.h) + "</div>" + hreflections(o.h, 5, false, o.p ? "hitting" : ""); }
 function secDefense_(o, you) { return o.d ? defenseCard(dsrc(o.d), you) : ""; }

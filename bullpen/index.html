@@ -1318,6 +1318,12 @@ function pmode(p){
 function plive(p){ return pmode(p) === "live"; }
 /* Freeform and live share the picker row, so they share the picked call. */
 function ppick(p){ var m = pmode(p); return m === "free" || m === "live"; }
+/* v51: each pitch keeps the mode it was charted in. One charted in an at-bat is
+   live, one taken from the picker is freeform, the rest are script. Go live
+   switches the PITCHER; his earlier pitches stay what they were, so the export,
+   the report and a redo all read the pitch, not his mode now. */
+function pkind(x){ return (x && x.ab != null) ? "live" : (x && x.free ? "free" : "script"); }
+function pkindLabel(k){ return k === "live" ? "Live" : (k === "free" ? "Freeform" : "Script"); }
 function pfree(p){
   if(!p) return {type:"FB",ws:"S",spot:0,sit:""};
   if(!p.free) p.free = {type:"FB",ws:"S",spot:0,sit:""};
@@ -1508,7 +1514,7 @@ function cur(){ return byId(S.cur); }
    gateWipe(), wipeEverything(), WIPE_KEYS, the #wipeBox markup and its listener. */
 var ALLOW_WIPE = false;
 
-var BUILD = "v50";
+var BUILD = "v51";
 
 /* ======================= DASHBOARD UPLOAD =======================
    Where a filed session goes: the Titans Upload Receiver, an Apps Script web app
@@ -1637,11 +1643,14 @@ function call(p, i){
   /* Freeform and live both take the call from the picker row rather than the
      script. "free" stays on the record for backward compatibility; Mode in the
      export is what distinguishes them. */
-  if(ppick(p)){
-    var rec = (pending!==null && pending===i) ? p.pitches[i] : null;
+  var rec = (pending!==null && pending===i) ? p.pitches[i] : null;
+  /* v51: a redo is graded the way the pitch was charted, so a script pitch redone
+     after Go live still reads the script, not the pad. */
+  var kind = rec ? pkind(rec) : pmode(p);
+  if(kind !== "script"){
     var src = rec || pfree(p);
     var fc = {type:src.type, ws:src.ws, spot:src.spot, sit:src.sit, off:false, free:true};
-    if(plive(p)){
+    if(kind === "live"){
       if(rec) fc.cs = rec.cs || "";
       else {
         var lc = plc(p);
@@ -1674,10 +1683,11 @@ function grade(pitch){
   var d = Math.max(Math.abs(pitch.r-t.r), Math.abs(pitch.c-t.c));
   return d===0 ? "hit" : (d===1 ? "near" : "off");
 }
-function stats(p){
+function stats(p, kind){
   var o = {n:0,graded:0,spot:0,near:0,strike:0,byType:{},velo:{},up:0,down:0,inn:0,out:0,miss:0};
   for(var i=0;i<p.pitches.length;i++){
     var q = p.pitches[i], g = grade(q), t = SPOTS[q.spot];
+    if(kind && pkind(q) !== kind) continue;    /* v51: one half of a Go live session */
     o.n++;
     if(g!=="none") o.graded++;
     if(g==="hit") o.spot++; else if(g==="near") o.near++;
@@ -1697,6 +1707,24 @@ function stats(p){
   return o;
 }
 function pct(a,b){ return b ? Math.round(a*100/b) : 0; }
+/* v51: a pitcher who went live mid-session: his script (or freeform) half and his
+   live half, each with its own on-the-spot %. null unless he has both. */
+function goLiveSplit(p){
+  if(!p || !p.pitches.length) return null;
+  var first = null;
+  for(var i=0;i<p.pitches.length;i++) if(pkind(p.pitches[i]) === "live"){ first = i; break; }
+  if(first === null || first === 0) return null;
+  var k0 = pkind(p.pitches[0]);
+  var a = stats(p, k0), b = stats(p, "live");
+  var pa = pct(a.spot, a.graded), pb = pct(b.spot, b.graded);
+  return {from:(k0 === "free" ? "Freeform" : (S.tpl || "Script")), a:a, b:b, pa:pa, pb:pb,
+          at:first+1, delta:(a.graded && b.graded) ? pb - pa : null};
+}
+function goLiveText(x){
+  return x.from + " " + x.a.n + " pitches, " + (x.a.graded ? x.pa + "% on the spot" : "none graded") +
+         " → Live " + x.b.n + " pitches, " + (x.b.graded ? x.pb + "% on the spot" : "none graded") +
+         (x.delta == null ? "" : " (" + (x.delta > 0 ? "+" : "") + x.delta + " pts)");
+}
 function missRead(o){
   if(!o.n) return "No pitches charted yet.";
   if(!o.graded) return o.n + (o.n===1?" pitch":" pitches")+" charted with the call not known \u2014 "+
@@ -2255,6 +2283,28 @@ function followTheMound(){
        (plive(np) ? " \u2014 live ABs" : (pmode(np)==="free" ? " \u2014 freeform" : "")));
 }
 
+/* v51: Go live. A scripted or freeform pitcher goes straight into live at-bats on
+   this iPad, in this session (winter: the Pre-Game pen, then hitters). Only he
+   switches; his pitches so far keep their own mode (pkind). Before the script is
+   done it asks first, because the rest of the card will not be thrown. */
+function canGoLive(p){ return !!p && !plive(p) && p.pitches.length > 0 && pending === null; }
+function goLive(p){
+  if(!canGoLive(p)) return;
+  var left = (pmode(p) === "script") ? Math.max(0, S.script.length - p.pitches.length) : 0;
+  function go(){
+    p.mode = "live";
+    pfree(p).lc = null;                   /* the first live pitch is called fresh */
+    pabs(p);
+    S.cur = p.id; manualId = p.id; pending = null; abSel = null;
+    save(); drawChart();
+    note((pname(p) || "He") + " is live — call the first pitch on the pad.");
+  }
+  if(!left) return go();
+  ask("Go live with " + (pname(p) || "this pitcher") + " now? " + left +
+      (left === 1 ? " script pitch is" : " script pitches are") + " not thrown. " +
+      "The " + p.pitches.length + " he threw stay as script.", "Go live", go);
+}
+
 /* Bundle D (v41): the strip is the header's second row, like the Pitch Chart's.
    One chip per named arm (slot, name, pitches; "of 25" on a script, the one
    throwing in white, a finished card dimmed and checked) and 4 live numbers for
@@ -2309,8 +2359,11 @@ function drawCall(){
         '<div class="spotname">'+pitchCount(S)+' pitches charted. '+(S.practice
           ? 'Practice session: filing keeps it on this iPad.'
           : 'Filing sends it to the dashboard.')+' Need more? Add an extra pitch below.</div>'+
-        '<button class="btn pri" id="callFinish" style="margin-top:10px">Finish &amp; file this session</button></div>';
+        '<button class="btn pri" id="callFinish" style="margin-top:10px">Finish &amp; file this session</button>'+
+        (canGoLive(p) ? '<button class="btn" id="goLiveDone" style="margin-top:10px;margin-left:8px">'+
+             'Go live with '+esc(pname(p)||"him")+' &rarr;</button>' : '')+'</div>';
       el("callFinish").onclick = finishAndFile;
+      if(el("goLiveDone")) el("goLiveDone").onclick = function(){ goLive(p); };
       return;
     }
     el("call").innerHTML = '<div><div class="idx">'+esc(pname(p)||"This pitcher")+'</div>'+
@@ -2319,7 +2372,10 @@ function drawCall(){
         ? 'Load a template on the Setup tab, or set this pitcher to Freeform.'
         : p.pitches.length+' pitches charted.'+(nxt ? '' : ' Add an extra pitch, or name the next arm on Setup.'))+'</div>'+
       (nxt ? '<button class="btn pri" id="nextArm" style="margin-top:10px">'+
-             esc(pname(nxt))+' is up &rarr;</button>' : '')+'</div>';
+             esc(pname(nxt))+' is up &rarr;</button>' : '')+
+      (canGoLive(p) ? '<button class="btn" id="goLiveDone" style="margin-top:10px;margin-left:8px">'+
+             'Go live with '+esc(pname(p)||"him")+' &rarr;</button>' : '')+'</div>';
+    if(el("goLiveDone")) el("goLiveDone").onclick = function(){ goLive(p); };
     if(el("nextArm")) el("nextArm").onclick = function(){
       S.cur = nid; pending = null; abSel = null; manualId = null; save(); drawChart();
       note("Now on " + (pname(nxt) || "the next pitcher") +
@@ -2350,8 +2406,10 @@ function drawCall(){
         (c.need ? 'tap the call on the pad first' : t ? esc(t.l) + (c.cs === "G" ? ' (the catcher\u2019s glove)' : '')
                 : (c.cs === "U" ? 'call not known \u2014 this one is not graded' : 'no spot called \u2014 this one is not graded'))+'</div>'+
       (c.sit ? '<div class="sit">'+esc(sitLabel(c.sit))+'</div>' : '')+
+      (canGoLive(p) ? '<button class="btn sm" id="goLive" style="margin-top:8px">Go live &rarr;</button>' : '')+
     '</div>'+
     '<div class="mini"><div class="minizone">'+mini+'</div></div>';
+  if(el("goLive")) el("goLive").onclick = function(){ goLive(p); };
 }
 
 function drawZone(){
@@ -2414,7 +2472,7 @@ el("zone").addEventListener("click", function(e){
   if(c.need && pending === null){ flagLiveCall(); return; }   /* v47: a live AB pitch is called first */
   var rec = {type:c.type, ws:c.ws, spot:c.spot, sit:c.sit, off:!!c.off, free:!!c.free,
              r:+b.getAttribute("data-r"), c:+b.getAttribute("data-c"), velo:null};
-  if(plive(p) && c.cs) rec.cs = c.cs;
+  if(c.cs) rec.cs = c.cs;
   if(pending!==null){
     rec.ab = p.pitches[pending] ? p.pitches[pending].ab : undefined;
     rec.velo = p.pitches[pending] ? p.pitches[pending].velo : null;
@@ -2793,6 +2851,7 @@ function ao3Block(q){
 function rptCard(pp, oo, edit){
   var sp = pct(oo.spot,oo.graded);
   var q3 = plive(pp) ? ao3Stats(pp) : null;
+  var gl = goLiveSplit(pp);
   var pillCls = sp>=45 ? "good" : (sp>=25 ? "warn" : "bad");
   var rows = "";
   for(var t=0;t<TYPES.length;t++){
@@ -2820,6 +2879,7 @@ function rptCard(pp, oo, edit){
       '<div class="kpi"><div class="v">'+pct(oo.strike,oo.n)+'%</div><div class="l">Strikes</div></div>'+
       (q3 ? '<div class="kpi"><div class="v">'+(q3.n?r1(q3.pts,q3.n):'\u2013')+
             '</div><div class="l">AO3+ pts / AB</div></div>' : '')+'</div>'+
+      (gl ? '<div class="read golive" style="margin-top:12px"><b>Went live at pitch '+gl.at+'.</b> '+esc(goLiveText(gl))+'</div>' : '')+
       '<div class="read" style="margin-top:12px">'+esc(missRead(oo))+'</div>'+
       (q3 ? ao3Block(q3) : '')+
       (rows ? '<div class="scroller" style="margin-top:12px"><table class="grid"><thead><tr><th>Pitch</th><th>No.</th><th>Spot</th><th>+Close</th><th>Strike</th><th>Velo avg / top</th></tr></thead><tbody>'+rows+'</tbody></table></div>' : '')+
@@ -2937,7 +2997,7 @@ function table(){
       var ai = (x.ab == null) ? null : x.ab;
       var ab = (ai == null) ? null : (p.abs || [])[ai];
       var a3 = (ai == null) ? null : ao3OfAB(p, ai);
-      var mode = plive(p) ? "Live" : (x.free ? "Freeform" : "Script");
+      var mode = pkindLabel(pkind(x));     /* v51: the pitch's own mode, not his mode now */
       /* A filed session keeps the build it was charted on. */
       rows.push([S.sid||"",S.pad,S.date,S.coach,S.build||BUILD,S.tpl||"",sid,tplModified()?"Y":"N",
         p.rid||"", who.name, who.last, who.first, who.cls, classLabel(who.cls), who.throws, p.stretch?"Y":"N",
@@ -2991,6 +3051,8 @@ function txt(){
     L.push("  "+o.n+" pitches"+(o.graded<o.n ? " ("+o.graded+" graded)" : "")+
       "   on the spot "+pct(o.spot,o.graded)+"%   spot+close "+pct(o.spot+o.near,o.graded)+
       "%   strikes "+pct(o.strike,o.n)+"%");
+    var gls = goLiveSplit(p);
+    if(gls) L.push("  Went live at pitch "+gls.at+": "+goLiveText(gls));
     L.push("  "+missRead(o));
     if(plive(p)){
       var q3 = ao3Stats(p);
