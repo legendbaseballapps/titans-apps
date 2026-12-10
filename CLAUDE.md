@@ -17,7 +17,7 @@ Three offline iPad apps (Bullpen Chart, Pitch Chart, Offense Chart) served from 
 | `receiver/` | Upload receiver, Apps Script web app | clasp |
 | `cards/` | Player cards (`Code.gs`), Apps Script. `sample.html`/`sample-sw.js`/`lt-logo.png`/`sample-qr.png` are Pages files, not Apps Script | clasp for `.gs`, git push for the rest |
 | `reflections/` | Coaches' Reflections page (`Reflections.gs`), its own Apps Script project (Titans Reflections) | clasp |
-| `dashboard/` | Coaches dashboard, Apps Script (`Code.gs`, `Model.gs`, `Comments.gs`, `Dash.html`). `sample.html` is a Pages file | clasp for the script files, git push for `sample.html` |
+| `dashboard/` | Coaches dashboard, Apps Script (`Code.gs`, `Model.gs`, `Comments.gs`, `Dash.html`). `sample.html` and `demo.html` are Pages files, built by `tools/dashboard/sample-page.js` and `demo-page.js` | clasp for the script files, git push for `sample.html` and `demo.html` |
 | `demo/` | Demo page and players' session material | git push → Pages |
 | `tools/` | Test suites and build scripts. Never shipped to an iPad, but they are in the public repo | — |
 
@@ -48,7 +48,7 @@ python -m http.server 8807 &        # then:
 node tools/sweep.js                  # every control still does something
 node tools/roster-states.js          # the four roster states in all three apps
 ```
-After touching any `sw.js`, also run `tools/swcache/` once per app (see `tools/swcache/README.txt`). Roster Manager suites: `tools/admin/README.txt`. Card and dashboard changes: run the matching `tools/cards/*-check.js` and `tools/dashboard/*-check.js`; receiver changes: `node tools/receiver/upload.js` (runs the real `receiver/Code.gs` on the stand-in runtime in `tools/receiver/mock-gas.js`).
+After touching any `sw.js`, also run `tools/swcache/` once per app (see `tools/swcache/README.txt`). Roster Manager suites: `tools/admin/README.txt`. Card and dashboard changes: run the matching `tools/cards/*-check.js` and `tools/dashboard/*-check.js` (after any dashboard change, rebuild `dashboard/demo.html` with `node tools/dashboard/demo-page.js`, or `demo-check.js` goes red); receiver changes: `node tools/receiver/upload.js` (runs the real `receiver/Code.gs` on the stand-in runtime in `tools/receiver/mock-gas.js`).
 
 Every check has been broken on purpose once and watched go red. When adding a check, do the same: a check that cannot fail is worse than none.
 

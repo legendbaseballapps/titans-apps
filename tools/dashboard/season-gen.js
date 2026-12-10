@@ -37,14 +37,27 @@ const HITTERS = {
   Sophomore: [["Henry Lowell","SS","So","R"],["Caden Briggs","C","So","R"],["Dominic Ray","CF","So","L"],["Asher Webb","2B","So","R"],["Bryce Keller","3B","So","R"],["Colin Shaw","1B","So","L"],["Jace Whitmore","LF","So","R"],["Ian Pruitt","RF","So","R"],["Seth Arden","DH","So","R","bench"]],
   Freshman: [["Jude Carver","SS","Fr","R"],["Wyatt Lin","C","Fr","R"],["Rowan Hayes","CF","Fr","L"],["Theo Banks","2B","Fr","R"],["Felix Grant","3B","Fr","R"],["Hugo Marsh","1B","Fr","L"],["Henry Vance","LF","Fr","R"],["Leo Price","RF","Fr","R"],["Max Ortiz","DH","Fr","R","bench"]]
 };
-const GAMES = {
+const GAMES_APR17 = {
   Varsity: [["03-18","Coach Bob Classic"],["03-19","Coach Bob Classic"],["03-19","Coach Bob Classic"],["03-20","Coach Bob Classic"],["03-25","Valor Christian"],["03-27","Cherokee Trail"],["04-03","Cherry Creek"],["04-09","Heritage"],["04-10","Douglas County"],["04-12","Heritage"],["04-14","Mountain Vista"],["04-16","Mountain Vista"]],
   JV: [["03-25","Valor Christian"],["03-27","Cherokee Trail"],["04-03","Cherry Creek"],["04-06","Ponderosa"],["04-10","Heritage"],["04-13","Heritage"],["04-15","Mountain Vista"],["04-17","Mountain Vista"]],
   Sophomore: [["03-11","Ponderosa"],["03-27","Valor Christian"],["03-27","Cherokee Trail"],["04-03","Cherry Creek"],["04-05","Ponderosa"],["04-09","Heritage"],["04-12","Heritage"],["04-14","Mountain Vista"],["04-16","Mountain Vista"]],
   Freshman: [["03-10","Ponderosa"],["03-26","Valor Christian"],["03-27","Cherokee Trail"],["04-03","Cherry Creek"],["04-10","Heritage"],["04-13","Heritage"],["04-15","Mountain Vista"],["04-17","Mountain Vista"]]
 };
+/* season({full: true}), for the dashboard demo (Dec 10): the rest of each 2027 regular season, Apr 18 to May 15, from the
+   same schedules (Varsity from MaxPreps; JV and Freshman from the .xlsx files; Sophomore from the .docx). 23/19/19/19 = 80. */
+const GAMES_REST = {
+  Varsity: [["04-19","Castle View"],["04-21","Castle View"],["04-23","Rock Canyon"],["04-26","Rock Canyon"],["04-28","Regis Jesuit"],["04-30","Regis Jesuit"],
+            ["05-03","ThunderRidge"],["05-05","ThunderRidge"],["05-07","Chaparral"],["05-10","Chaparral"],["05-15","Legacy"]],
+  JV: [["04-20","Castle View"],["04-22","Castle View"],["04-24","Rock Canyon"],["04-27","Rock Canyon"],["04-29","Regis Jesuit"],["05-01","Regis Jesuit"],
+       ["05-04","ThunderRidge"],["05-06","ThunderRidge"],["05-08","Chaparral"],["05-11","Chaparral"],["05-15","Legacy"]],
+  Sophomore: [["04-19","Castle View"],["04-21","Castle View"],["04-23","Rock Canyon"],["04-26","Rock Canyon"],["04-28","Regis Jesuit"],["04-30","Regis Jesuit"],
+              ["05-03","ThunderRidge"],["05-05","ThunderRidge"],["05-07","Chaparral"],["05-10","Chaparral"]],
+  Freshman: [["04-20","Castle View"],["04-22","Castle View"],["04-24","Rock Canyon"],["04-27","Rock Canyon"],["04-29","Regis Jesuit"],["05-01","Regis Jesuit"],
+             ["05-04","ThunderRidge"],["05-06","ThunderRidge"],["05-08","Chaparral"],["05-11","Chaparral"],["05-15","Legacy"]]
+};
 const OPP_ID = {"Valor Christian": "valor", "Cherokee Trail": "cherokee-trail", "Cherry Creek": "cherry-creek", "Heritage": "heritage",
-  "Douglas County": "douglas-county", "Mountain Vista": "mountain-vista", "Ponderosa": "ponderosa"};
+  "Douglas County": "douglas-county", "Mountain Vista": "mountain-vista", "Ponderosa": "ponderosa",
+  "Castle View": "castle-view", "Rock Canyon": "rock-canyon", "Regis Jesuit": "regis-jesuit", "ThunderRidge": "thunderridge", "Chaparral": "chaparral", "Legacy": "legacy"};
 const FIRSTS = ["Mason","Tyler","Jake","Caleb","Noah","Ethan","Logan","Gavin","Owen","Cole","Drew","Ryan","Luke","Evan","Chase","Blake","Trey","Hunter","Austin","Cody","Brady","Nolan","Kyle","Zach"];
 const LASTS = ["Reyes","Okafor","Brennan","Ortiz","Whitfield","Kowalski","Hughes","Marsh","Barrett","Lindqvist","Sorensen","Delacroix","Pruitt","Vasquez","Holloway","Kimura","Abernathy","Castillo","Fenwick","Mercer","Dawson","Ellison","Tran","Novak"];
 
@@ -78,6 +91,8 @@ function season(opt) {
   opt = opt || {};
   const r = rng(opt.seed || 20270417);
   const pick = (a) => a[Math.floor(r() * a.length)];
+  const GAMES = {};
+  LEVELS.forEach((lv) => { GAMES[lv] = GAMES_APR17[lv].concat(opt.full ? GAMES_REST[lv] : []); });
   const T = {};
   ["Records", "Bullpen_Pitches", "Bullpen_Notes", "Game_Pitches", "Game_Innings", "Game_Notes", "Offense_Pitches", "Offense_Notes", "Log", "Coaches", "Config"]
     .forEach((t) => { T[t] = [head(t)]; });
@@ -429,7 +444,7 @@ function season(opt) {
     }
     return v;
   }
-  const at27 = "2027-04-15T21:00:00Z", at26 = "2026-11-12T18:00:00Z";
+  const at27 = opt.full ? "2027-05-16T15:00:00Z" : "2027-04-15T21:00:00Z", at26 = "2026-11-12T18:00:00Z";
   LEVELS.forEach((lv) => {
     const team = {}, teamOuts = 3 * 6.5 * GAMES[lv].length;
     const sum = (v) => Object.keys(v).forEach((k) => { if (typeof v[k] === "number" && !/FPCT|CS%|AVG|OBP|SLG|OPS|ERA|WHIP|Strike%|FPS%/.test(k)) team[k] = (team[k] || 0) + v[k]; });
