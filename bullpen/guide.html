@@ -195,7 +195,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
       <div class="eyebrow">Legend Titans Baseball</div>
       <h1>Bullpen Chart Coach's Guide</h1>
       <p>How to run a winter bullpen on the iPad. The script goes in before anybody warms up; after that it's one tap a pitch.</p>
-      <div class="meta">App v51 &nbsp;·&nbsp; December 2026 &nbsp;·&nbsp; Winter workouts</div>
+      <div class="meta">App v52 &nbsp;·&nbsp; December 2026 &nbsp;·&nbsp; Winter workouts</div>
     </div>
   </div>
 
@@ -230,7 +230,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
     </ul>
     <div class="note">
       <span class="lab">Which version am I on?</span>
-      <p>The build is printed in the header, right after &ldquo;Bullpen Chart.&rdquo; This guide describes <b>v51</b>. If it shows two numbers in amber, like <code>v9 &ne; v8</code>, that iPad downloaded an update but is still showing the old one &mdash; see below.</p>
+      <p>The build is printed in the header, right after &ldquo;Bullpen Chart.&rdquo; This guide describes <b>v52</b>. If it shows two numbers in amber, like <code>v9 &ne; v8</code>, that iPad downloaded an update but is still showing the old one &mdash; see below.</p>
     </div>
 
     <h3 class="upd">Getting a new version</h3>
@@ -256,7 +256,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
       <li><b>The script</b> &mdash; either <b>load a template</b> (see below) or build it by hand: <b>+ Add pitch</b>, then <b>+ Repeat last</b> to add four of the same call in a row quickly. Each row is a delivery (<b>W</b> wind-up, <b>S</b> stretch, <b>SS</b> slide step), a pitch type, a target <b>location</b>, and an optional <b>situation</b> &mdash; in that order, left to right.</li>
       <li><b>Practice session</b>, new in v32. Tick it when you are training a new charter or just trying the app out. A practice session charts and files like any other, but it <b>never goes to the dashboard</b>, so it can't land in a kid's numbers. A bar on the Chart tab reminds you it's on. It switches itself off when you file, so the next pen is real.</li>
       <li><b>Pitchers</b> &mdash; 4 or 5 per iPad. Name, jersey, hand, the stretch-only box, and under <b>Runs</b>, whether he follows the script or goes freeform.</li>
-      <li><b>Ready to chart</b>, new in v34, at the bottom of Setup. It turns green and says what is set, like <i>4 pitchers &middot; Hitter's Counts &middot; 40 pitches</i>, once there is something to chart. Then tap <b>Start charting</b>. If something is missing, it says what, and the button waits.</li>
+      <li><b>Ready to chart</b>, new in v34, at the bottom of Setup. It turns green and says what is set, like <i>4 pitchers &middot; Compete &middot; 35 pitches</i>, once there is something to chart. Then tap <b>Start charting</b>. If something is missing, it says what, and the button waits.</li>
       <li><b>The Chart tab waits for Setup</b> (v43, the same as the Pitch Chart and Offense Chart). Until the Ready box is green, the Chart tab opens to a <b>Not ready to chart yet</b> screen (<i>Still needed: Complete Setup</i>) with a <b>Back to Setup</b> button, and the Ready box turns amber to show what is missing. Once a pitch is charted the lock is off.</li>
     </ul>
     <div class="note">
@@ -265,7 +265,12 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
     </div>
     <div class="note">
       <span class="lab">Situations</span>
-      <p>The situation is a <b>picked list</b>, not a typed note, so the report can group on it later: <b>Runner on 1B</b>, <b>Runner on 2B</b>, <b>2 strikes, chase</b>, <b>2-0 O/S strike</b>, or none. Pick it on the script row, or in the <b>Call it</b> panel for a freeform pitcher.</p>
+      <p>The situation is a <b>picked list</b>, not a typed note, so the report can group on it later, or none. Pick it on the script row, or in the <b>Call it</b> panel for a freeform pitcher. Three are new in v52. What the dashboard grades each one on:</p>
+      <ul>
+        <li>On a <b>strike</b>: <b>0-0 first-pitch strike</b> (new), <b>2-0 O/S strike</b>, <b>3 balls, must strike</b> (new).</li>
+        <li>On or next to <b>the spot</b>: <b>Runner on 1B</b>, <b>Runner on 2B</b>, <b>2 strikes, put-away</b> (new).</li>
+        <li>On finishing <b>out of the zone</b>: <b>2 strikes, chase</b>.</li>
+      </ul>
     </div>
   </section>
 
@@ -274,11 +279,13 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
     <p class="sub">Four mounds only compare to each other if they threw the same routine. That is the whole reason the leaderboard means anything, so the app makes the matching script the easy path and tells on you when it drifts.</p>
     <ul>
       <li><b>Load template</b> on the Setup tab picks a named routine and <b>locks the script</b>. Every mound that loads the same one is charting the same thing.</li>
-      <li>Five are shipped. The first four run <b>in the order the dropdown lists them</b>. Each name says what that week works:<br><b>Fastball Command</b> (25) &mdash; fastball and change-up, wind-up only<br><b>Breaking Ball &amp; Stretch</b> (30) &mdash; adds the breaking ball and the stretch<br><b>Holding Runners</b> (35) &mdash; adds the slide step<br><b>Hitter&rsquo;s Counts</b> (40) &mdash; adds the change-up off the slide step and a 2-0 breaking ball<br><b>Every call in the first one is still in the fourth</b> &mdash; the later routines only add, so a pitcher&rsquo;s numbers compare week to week against the same test.<br><b>Pre-Game</b> (15), new in v50, is the pen he throws before he starts a game: fastballs first, then each of his other pitches, the stretch and the slide step, then a pretend leadoff hitter, ending on a fastball above the zone. It is not part of the weekly sequence, and it <b>counts like any pen</b>: making those 15 pitches count is the point.</li>
+      <li>Five are shipped. The first four are <b>the snowman set</b> (new in v52) and run <b>in the order the dropdown lists them</b>:<br><b>Snowman Fastball &amp; Change-up</b> (25) &mdash; fastball and change-up down the middle column, wind-up only<br><b>Breaking Ball &amp; First Situations</b> (30) &mdash; adds the breaking ball, the first-pitch strike, the 2-0 strike, a runner on 1st and the 2-strike chase<br><b>Inner &amp; Outer Thirds</b> (30) &mdash; adds the 2-strike put-away to 8 and 9, the 3-ball strike and the slide step<br><b>Compete</b> (35) &mdash; every delivery, every situation<br><b>Pre-Game</b> (15), from v50, is the pen he throws before he starts a game: fastballs first, then each of his other pitches, the stretch and the slide step, then a pretend leadoff hitter, ending on a fastball above the zone. It is not part of the weekly sequence, and it <b>counts like any pen</b>: making those 15 pitches count is the point.</li>
+      <li><b>The approach behind them:</b> with 0 or 1 strike, call the middle column: up, middle or down (1, 0, 4). With 2 strikes the inner and outer thirds open up (8 and 9), plus the chase above the zone (7) or in the dirt (6).</li>
+      <li><b>The core block.</b> The first 15 pitches of all four are the same calls in the same order: fastball 1, 0, 4, then change-up 4, 0, three of each. The dashboard and the leaderboard compare those 15 week to week, so a rise is real improvement, not an easier script. (Through v51 the later routines only added to the first; now only the core block repeats.)</li>
       <li><b>Getting loose is not in the script.</b> The first charted pitch is one he is trying to execute. Count his warm-up separately.</li>
       <li><b>CB covers every breaking ball.</b> A slider guy throws his slider on a CB row &mdash; it is too pitcher-specific to script.</li>
-      <li>The bar above the script always says where you stand: <i>Running: Winter Week 1</i>, with an <b>ID</b> next to it. <b>Two iPads showing the same ID ran the same routine.</b> That is the check, and it takes two seconds.</li>
-      <li><b>Unlock to edit</b> is one tap if you genuinely need to change a call. The bar then turns amber &mdash; <i>Modified from Winter Week 1</i> &mdash; and every row of that iPad's export is stamped <code>ScriptModified = Y</code>.</li>
+      <li>The bar above the script always says where you stand: <i>Running: Compete</i>, with an <b>ID</b> next to it. <b>Two iPads showing the same ID ran the same routine.</b> That is the check, and it takes two seconds.</li>
+      <li><b>Unlock to edit</b> is one tap if you genuinely need to change a call. The bar then turns amber &mdash; <i>Modified from Compete</i> &mdash; and every row of that iPad's export is stamped <code>ScriptModified = Y</code>.</li>
       <li>Building a script by hand is allowed. It just won't compare to the other mounds, and the bar says so plainly.</li>
     </ul>
     <div class="note">
@@ -289,7 +296,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
 
   <section>
     <h2>The locations</h2>
-    <p class="sub">The <b>Location</b> column on the script row. The eight the pitching coaches call (the middle snowman, v45), sitting on the same 5&times;5 grid the in-game app uses. The middle 9 boxes are the strike zone; the ring around them is off the plate. It's the catcher's view, so <b>In is on the left, Out on the right</b>.</p>
+    <p class="sub">The <b>Location</b> column on the script row. The ten the pitching coaches call (the middle snowman, v45, plus the inner and outer thirds, v52), sitting on the same 5&times;5 grid the in-game app uses. The middle 9 boxes are the strike zone; the ring around them is off the plate. It's the catcher's view, so <b>In is on the left, Out on the right</b>.</p>
     <div class="tw">
       <table>
         <thead><tr><th>Location</th><th>Where</th><th>In the zone?</th></tr></thead>
@@ -302,12 +309,15 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
           <tr><td><span class="disc">5</span></td><td>Down &amp; away</td><td>Yes</td></tr>
           <tr><td><span class="disc">6</span></td><td>Below the zone, the dirt</td><td>No &mdash; the chase pitch</td></tr>
           <tr><td><span class="disc">7</span></td><td>Up, above the zone</td><td>No &mdash; climbing the ladder</td></tr>
+          <tr><td><span class="disc">8</span></td><td>Middle-in, the inner third at the belt (new in v52)</td><td>Yes</td></tr>
+          <tr><td><span class="disc">9</span></td><td>Middle-away, the outer third at the belt (new in v52)</td><td>Yes</td></tr>
         </tbody>
       </table>
     </div>
     <ul style="margin-top:14px">
-      <li>All eight carry a <b>navy number</b> and a dashed outline, so you can see the whole target set at once. 7, 1, 0, 4 and 6 run straight down the middle column: the snowman.</li>
-      <li><b>Changed in v45.</b> Through v44 there were six: 1 was above the zone, 4 down &amp; away and 5 below &amp; away. Anything saved on the iPad before the update moves to the new number for the same box on its own (old 5 goes to 6, below the zone). The four routines carry the new numbers, so their script IDs changed too. The Pitch Chart&rsquo;s call grid uses the same numbers.</li>
+      <li>All ten carry a <b>navy number</b> and a dashed outline, so you can see the whole target set at once. 7, 1, 0, 4 and 6 run straight down the middle column: the snowman. 8 and 9 sit either side of 0, for the 2-strike put-away.</li>
+      <li><b>In is on the left for every hitter.</b> 8 is inside to a right-handed hitter and away from a lefty; 9 is the other way around.</li>
+      <li><b>Changed in v45.</b> Through v44 there were six: 1 was above the zone, 4 down &amp; away and 5 below &amp; away. Anything saved on the iPad before the update moves to the new number for the same box on its own (old 5 goes to 6, below the zone). 0 to 7 did not move in v52. The Pitch Chart&rsquo;s call grid uses the same 0 to 7; 8 and 9 have no number printed there yet, but tapping that box is the same call.</li>
       <li>The location the script is calling <b>right now</b> turns orange with a ring around it.</li>
       <li>Pitch types follow the order all 3 apps use (v40): <b>1</b> FB, <b>2</b> CT, <b>3</b> SL, <b>4</b> CB, <b>5</b> CH, <b>6</b> SP. Scripts and exports store the letters, so nothing already saved changes.</li>
     </ul>
@@ -443,7 +453,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
       <li><b>+ New AB</b> is there for a hitter who never finishes.</li>
     </ul>
     <h3 class="upd">Call every pitch (new in v47)</h3>
-    <p><b>2 &middot; Called spot</b> is the Pitch Chart's pad: the catcher's view, In on the left, the same grid and the same 0 to 7. Only the 8 numbered boxes can be called (the bullpen grades against its 8 locations). Tap the number that was called, then where it crossed on <b>3 &middot; Location</b>. Each call stays marked on the pad with its pitch number and type, like the Pitch Chart. <b>The call clears after every pitch</b>, so each one is called fresh; the pitch type and W/S/SS stay set.</p>
+    <p><b>2 &middot; Called spot</b> is the Pitch Chart's pad: the catcher's view, In on the left, the same grid and the same 0 to 7, plus 8 and 9. Only the 10 numbered boxes can be called (the bullpen grades against its 10 locations). Tap the number that was called, then where it crossed on <b>3 &middot; Location</b>. Each call stays marked on the pad with its pitch number and type, like the Pitch Chart. <b>The call clears after every pitch</b>, so each one is called fresh; the pitch type and W/S/SS stay set.</p>
     <ul>
       <li><b>No call yet?</b> The location grid won't take the pitch: it says <i>Called spot needed</i> and outlines the pad. Through v46 the last call stuck and a new arm started on 0 (Middle), so a picker nobody touched graded every pitch against Middle.</li>
       <li><b>Glove</b> &mdash; the catcher is calling. Turn it on and tap where he sets up, every pitch. It stays on until you turn it off. Graded, and marked <i>Glove</i> in the export so the coaches' calls and his can be read apart.</li>
@@ -554,7 +564,7 @@ footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
     </ul>
   </section>
 
-  <footer>Legend Titans Bullpen Chart · app v51 · Guide prepared for winter workouts</footer>
+  <footer>Legend Titans Bullpen Chart · app v52 · Guide prepared for winter workouts</footer>
 
 </div>
 </body>

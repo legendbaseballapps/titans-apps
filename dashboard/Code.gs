@@ -22,7 +22,7 @@
    the program goals. Every number here comes from the Sheet; Config can change any goal,
    any 2026 rate, any team's share of 150 and each level's games on the schedule. */
 
-var VERSION = "dashboard 2.1 (Dec 2026)";
+var VERSION = "dashboard 2.2 (Dec 2026)";
 
 var LEVELS = ["Varsity", "JV", "Sophomore", "Freshman"];
 /* Winter is a comments-only level (Nov 2026, Jim): a pitcher whose Level is blank or "Winter" gets a Winter
@@ -97,7 +97,7 @@ function stamp_() {
   catch (x) { return ""; }
 }
 function modelFor_(ss, me) {
-  var key = "m2|" + MODEL_TABS.map(function (n) { var sh = ss.getSheetByName(n); return sh ? sh.getLastRow() : 0; }).join(".");
+  var key = "m3|" + MODEL_TABS.map(function (n) { var sh = ss.getSheetByName(n); return sh ? sh.getLastRow() : 0; }).join(".");
   var M = cacheGet_(key);
   if (!M) {
     M = buildModel_(function (n) { return rows_(ss, n); }, {settings: settings_(ss), today: today_(), now: stamp_()});

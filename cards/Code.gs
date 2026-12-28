@@ -35,7 +35,7 @@
      function either ends in _ (private) or refuses to run unless it was started
      from the editor or one of this project's own triggers. */
 
-var VERSION = "cards 4.6 (Nov 2026)";
+var VERSION = "cards 4.7 (Dec 2026)";
 
 var PLAYERS_HEAD = ["PlayerID", "Last", "First", "Class", "Level", "Player email", "Parent email", "Send"];
 var LINKS_HEAD = ["PlayerID", "Token", "Made"];
@@ -84,9 +84,9 @@ var BASE_RATES = [
 var TYPE_LONG = {FB: "Fastball", CT: "Cutter", SL: "Slider", CB: "Curveball", CH: "Change-up", SP: "Splitter"};
 var TYPE_ORDER = ["FB", "CT", "SL", "CB", "CH", "SP"];
 /* The middle snowman (bullpen v45, Nov 13, E-024): 7-1-0-4-6 straight down the middle column, plus 2 up & in,
-   3 down & in, 5 down & away. A pen filed by bullpen v44 or earlier used the old six (0 Middle, 1 Up above
+   3 down & in, 5 down & away; 8 middle-in and 9 middle-away since bullpen v52 (E-015). A pen filed by bullpen v44 or earlier used the old six (0 Middle, 1 Up above
    the zone, 2 Up & in, 3 Down & in, 4 Down & away, 5 Below & away), so spotOf_ reads those through OLD_SPOT. */
-var SPOTS = {0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3], 6: [4, 2], 7: [0, 2]};   /* row, col, 0-based */
+var SPOTS = {0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3], 6: [4, 2], 7: [0, 2], 8: [2, 1], 9: [2, 3]};   /* row, col, 0-based */
 var OLD_SPOT = {0: 0, 1: 7, 2: 2, 3: 3, 4: 5, 5: 6};
 function spotOf_(r) {
   var v = s_(r.CalledSpot);

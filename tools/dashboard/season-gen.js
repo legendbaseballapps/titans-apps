@@ -10,8 +10,8 @@
 
    What it makes:
      Players, Coaches, Config
-     winter: 10 scripted pens per pitcher on the 4 cumulative routines (the real calls, by
-             delivery and situation), 4 live AB sessions, pen reflections
+     winter: 10 scripted pens per pitcher on the 4 winter routines, read from bullpen/templates.js
+             (the real calls, by delivery and situation), 4 live AB sessions, pen reflections
      spring: every game on the 4 schedules through Apr 17 - Game_Pitches with Game_Innings
              summed from them, Offense_Pitches for our hitters, notes, game reflections
      GameChanger: 2026 and 2027 rows for every player plus team totals, as the import stores them
@@ -61,14 +61,20 @@ const OPP_ID = {"Valor Christian": "valor", "Cherokee Trail": "cherokee-trail", 
 const FIRSTS = ["Mason","Tyler","Jake","Caleb","Noah","Ethan","Logan","Gavin","Owen","Cole","Drew","Ryan","Luke","Evan","Chase","Blake","Trey","Hunter","Austin","Cody","Brady","Nolan","Kyle","Zach"];
 const LASTS = ["Reyes","Okafor","Brennan","Ortiz","Whitfield","Kowalski","Hughes","Marsh","Barrett","Lindqvist","Sorensen","Delacroix","Pruitt","Vasquez","Holloway","Kimura","Abernathy","Castillo","Fenwick","Mercer","Dawson","Ellison","Tran","Novak"];
 
-/* the bullpen's location numbers (v45) and the 4 cumulative routines (claude/bullpen-winter-scripts.md) */
+/* the bullpen's location numbers (v45) plus 8 and 9 (v52), and the winter routines */
 const SPOTS = {0: [2, 2, "Middle"], 1: [1, 2, "Middle-up"], 2: [1, 1, "Up & in"], 3: [3, 1, "Down & in"], 4: [3, 2, "Middle-down"],
-               5: [3, 3, "Down & away"], 6: [4, 2, "Below the zone"], 7: [0, 2, "Above the zone"]};
-const SIT = {R1: "Runner on 1B", R2: "Runner on 2B", "2K": "2 strikes, chase", "20": "2-0 O/S strike"};
-/* [type, spot, delivery, situation, reps, first routine (1-4)] */
-const CALLS = [["FB",5,"W","",4,1],["FB",3,"W","",4,1],["FB",2,"W","",4,1],["CH",5,"W","",2,1],["CH",3,"W","",2,1],["CB",5,"S","",3,2],["CH",5,"SS","",3,4],
-  ["CH",0,"W","20",3,1],["CB",0,"S","20",2,4],["FB",5,"S","R1",2,2],["FB",5,"SS","R2",3,3],["CH",6,"W","2K",3,1],["CB",6,"S","2K",2,3],["FB",7,"W","2K",3,1]];
-const ROUTINES = [["Fastball Command", "3G1CMX"], ["Breaking Ball & Stretch", "7B354P"], ["Holding Runners", "J68J7Z"], ["Hitter's Counts", "8P0C46"]];
+               5: [3, 3, "Down & away"], 6: [4, 2, "Below the zone"], 7: [0, 2, "Above the zone"],
+               8: [2, 1, "Middle-in"], 9: [2, 3, "Middle-away"]};
+const SIT = {"00": "0-0 first-pitch strike", "20": "2-0 O/S strike", "3B": "3 balls, must strike", R1: "Runner on 1B", R2: "Runner on 2B", "2K": "2 strikes, chase", PA: "2 strikes, put-away"};
+/* the receiver stores a code that looks like a number AS a number, so 00 reaches the Sheet as 0 */
+const cell = (v) => /^\d+$/.test(v) ? Number(v) : v;
+/* the routines a pen can run: the shipped bullpen/templates.js itself, so a script edited there reaches these tests
+   and the demo on its own. Each row is [reps, type, delivery, spot, situation]; the ID is the app's own fingerprint. */
+const TPL = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "bullpen", "templates.js"), "utf8"))(w); return w.TITANS_BULLPEN_TEMPLATES; })();
+const unpack = (code) => [].concat(...JSON.parse(Buffer.from(code.slice(5), "base64url").toString("utf8")).map((g) => Array(g[0]).fill([g[1], g[3], g[2], g[4]])));
+const scriptId = (calls) => { let h = 5381; const s = calls.map((c) => c[0] + "|" + c[2] + "|" + c[1] + "|" + c[3]).join(";");
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return ("00000" + h.toString(36).toUpperCase()).slice(-6); };
+const ROUTINES = TPL.filter((t) => t.name !== "Pre-Game").map((t) => { const calls = unpack(t.code); return [t.name, scriptId(calls), calls]; });   /* a call: [type, spot, delivery, situation] */
 const PEN_DATES = ["2027-01-08","2027-01-13","2027-01-20","2027-01-27","2027-02-03","2027-02-10","2027-02-17","2027-02-24","2027-02-27","2027-03-03"];
 const ROUTINE_OF = [0, 0, 1, 1, 2, 2, 3, 3, 3, 3];
 const LIVE_DATES = ["2027-02-10", "2027-02-17", "2027-02-24", "2027-03-03"];
@@ -145,7 +151,7 @@ function season(opt) {
   }
   let sid = 0;
   PEN_DATES.forEach((date, s) => {
-    const R = ROUTINE_OF[s], calls = CALLS.filter((c) => c[5] <= R + 1), going = armList.filter(() => s === 0 || r() > 0.07);
+    const R = ROUTINE_OF[s], calls = ROUTINES[R][2], going = armList.filter(() => s === 0 || r() > 0.07);
     for (let m = 0; m < going.length; m += 3) {
       const id = "pen" + String(++sid).padStart(3, "0"), group = going.slice(m, m + 3), mound = "Mound " + (1 + (m / 3) % 4);
       let rows = 0;
@@ -153,12 +159,12 @@ function season(opt) {
         const o = s2.o, p = s2.base - 0.08 + s * 0.011 + (r() - 0.5) * 0.06;
         let no = 0;
         calls.forEach((c) => {
-          for (let k = 0; k < c[4]; k++) {
+          {
             const adj = {FB: 0.04, CH: -0.03, CB: -0.06}[c[0]] + (c[2] === "SS" ? -0.06 : c[2] === "S" ? -0.02 : 0);
             const a = throwAt(c[1], p + adj);
             add("Bullpen_Pitches", {RecordID: id, SessionID: id, Mound: mound, Date: date, Coach: "Coach V", Build: "v48", Template: ROUTINES[R][0], ScriptID: ROUTINES[R][1],
               ScriptModified: "N", PitcherID: o.id, Pitcher: o.last, PitcherLast: o.last, PitcherFirst: o.first, Class: o.cl, ClassName: "", Throws: o.t, PitchSafe: 60,
-              StretchOnly: "N", Mode: "Script", PitchNo: ++no, CalledType: c[0], CalledWS: c[2], CalledSpot: c[1], SpotName: SPOTS[c[1]][2], Situation: c[3], SituationName: SIT[c[3]] || "",
+              StretchOnly: "N", Mode: "Script", PitchNo: ++no, CalledType: c[0], CalledWS: c[2], CalledSpot: c[1], SpotName: SPOTS[c[1]][2], Situation: cell(c[3]), SituationName: SIT[c[3]] || "",
               OffScript: "N", ActualRow: a.row, ActualCol: a.col, Strike: a.inz ? "Y" : "N", Result: a.g, MissVert: a.g === "Spot" ? "" : a.mv, MissHoriz: a.g === "Spot" ? "" : a.mh,
               Velo: c[0] === "FB" ? 70 + Math.round(r() * 12) : "", Practice: "N", CallSource: "Coach"});
             rows++;
@@ -179,7 +185,7 @@ function season(opt) {
     }
   });
   /* live AB sessions: hitters from the lineups, every pitch called on the pad */
-  const PAD = ["FB|5", "FB|5", "FB|3", "FB|2", "FB|7", "CH|5", "CH|6", "CB|5", "CB|6"];
+  const PAD = ["FB|1", "FB|4", "FB|0", "FB|8", "FB|9", "FB|7", "CH|4", "CH|9", "CH|6", "CB|4", "CB|6"];
   LIVE_DATES.forEach((date, s) => {
     const going = armList.filter((x) => !x.idle || s > 1).filter(() => r() > 0.06);
     for (let m = 0; m < going.length; m += 3) {

@@ -25,6 +25,8 @@ const SHOTS = process.env.DECK_SHOTS || "";
    up against their reliever. Saved as "live" beside the full-game "keys"; the full game
    stays exactly as it was. */
 const LIVE = process.env.LIVE === "1";
+/* PEN=1: rebuild only the bullpen pen (a new script set), and leave both games exactly as they are */
+const PENONLY = process.env.PEN === "1";
 const LIVE_INN = 7;
 const GAME_STOP = 11;          /* the 2nd hitter of the 3rd inning, 2 pitches in */
 const PEN_STOP = 14;           /* Hall, 14 pitches into his pen, after Smith's full one */
@@ -240,7 +242,7 @@ const OFF_PLAN = goodGame(OFF, p => THEIR_P[p].mix, US.map(id => HAND[id]), 2, q
 });
 
 /* ================================================================ bullpen */
-const SPOTS = {0:[2,2],1:[0,2],2:[1,1],3:[3,1],4:[3,3],5:[4,4]};
+const SPOTS = {0:[2,2],1:[1,2],2:[1,1],3:[3,1],4:[3,2],5:[3,3],6:[4,2],7:[0,2],8:[2,1],9:[2,3]};   /* bullpen v52 */
 const PEN = [ { rid:"ad6bxsq", fb:[90,93], sharp:.40 },     // Smith, low 90s
               { rid:"k4dswh3", fb:[86,89], sharp:.36 },     // Hall, upper 80s
               { rid:"1ry7wkr", fb:[87,89], sharp:.34 } ];   // Borcherding, upper 80s
@@ -436,7 +438,7 @@ async function buildPen(b){
     var pr = document.getElementById("s-practice"); if(!pr.checked) pr.click();
     rids.forEach(function(id, i){ __t.set('#rosterTbl tr[data-i="' + i + '"] select[data-f="rid"]', id); });
     var t = document.getElementById("tplPick");
-    var o = [].slice.call(t.options).filter(function(x){ return /Hitter/.test(x.text); })[0];
+    var o = [].slice.call(t.options).filter(function(x){ return /^Compete/.test(x.text); })[0];
     t.value = o.value; t.dispatchEvent(new Event("change", {bubbles:true}));
     __t.clk("#tplLoad");
     var y = document.querySelector(".askwrap [data-yes]"); if(y) y.click();
@@ -464,6 +466,15 @@ async function buildPen(b){
   const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
     args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"] });
   if (SHOTS){ await buildGame(b); await buildOffense(b); await buildPen(b); await b.close(); console.log("shots in " + SHOTS); return; }
+  if (PENONLY){
+    const pen = await buildPen(b); await b.close();
+    const file = __dirname + "/demo-data.json", data = JSON.parse(fs.readFileSync(file, "utf8"));
+    const o = JSON.parse(pen.out.main); o.date = JSON.parse(data.keys["dugout-pitch-chart-v2"]).date;   /* the same day as the games */
+    data.keys["titans-bullpen-v1"] = JSON.stringify(o);
+    fs.writeFileSync(file, JSON.stringify(data));
+    console.log("pen: " + o.tpl + ", " + pen.script + " pitches, " + o.date);
+    return;
+  }
   if (LIVE){
     const lg = await buildGame(b, LIVE_INN), lo = await buildOffense(b, LIVE_INN);
     await b.close();

@@ -816,7 +816,7 @@ async function wipeOff(b) {
     /* Situations are a picked list on purpose — typed notes never group. */
     ["situation options", null,
        '[].map.call(document.querySelectorAll(\'#scriptTbl tbody select[data-f="sit"]\')[0].options,'+
-       'function(o){return o.value}).join("/")', null, "/R1/R2/2K/20"],
+       'function(o){return o.value}).join("/")', null, "/00/20/3B/R1/R2/2K/PA"],
     ["script header",     null,
        '[].map.call(document.querySelectorAll("#scriptTbl thead th"),'+
        'function(o){return o.textContent.trim()}).join("|")', null, "#|W/S/SS|Pitch|Location|Situation|"],
@@ -833,7 +833,7 @@ async function wipeOff(b) {
     ["templates listed",  null,
        '[].map.call(document.querySelectorAll("#tplPick option"),'+
        'function(o){return o.textContent.trim()}).slice(1).join(" / ")', null,
-       "Fastball Command / Breaking Ball & Stretch / Holding Runners / Hitter\'s Counts / Pre-Game"],
+       "Snowman Fastball & Change-up / Breaking Ball & First Situations / Inner & Outer Thirds / Compete / Pre-Game"],
     /* ---- live AB mode (v22). LAST in this list: it switches the pitcher out of
        script mode, which changes the whole chart screen. ---- */
     ["three modes",       null,

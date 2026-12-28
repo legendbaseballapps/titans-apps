@@ -291,7 +291,7 @@ const soph = rt => tab(rt, "GameChanger").filter(r => r.Level === "Sophomore" &&
   const pv2 = S.importPreview(data), r2 = (lv, num) => pv2.rows.find(r => r.level === lv && String(r.number) === String(num));
   eq([r2("JV", 13).status, r2("Sophomore", 13).status], ["linked", "add"], "and they win over it next time");
   const page = S.doGet({parameter: {p: "import"}}).getContent();
-  ok(/Same player, listed twice in GameChanger/.test(page) && /select class="chg"/.test(page) && /dashboard 2\.0/.test(page), "the page offers Add to and Change, and says the version");
+  ok(/Same player, listed twice in GameChanger/.test(page) && /select class="chg"/.test(page) && page.includes(S.VERSION), "the page offers Add to and Change, and says the version");
 }
 
 /* one name, different players on 2 levels, in one import: each level remembers its own */

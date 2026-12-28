@@ -1336,11 +1336,11 @@ function defTeam(lv) {
     '<p class="note">Marks start at 5 steal attempts and 14 innings caught (2 games).</p></section></div>';
 }
 /* ======================================================= winter overview (Nov 13) */
-/* Built from last winter's workbook (2026_Winter_Bullpen_Tracking.xlsm) and the 4 cumulative routines. Pitching
-   only: no hitter work is tracked in winter. Every routine keeps the same 25 wind-up pitches, so "wind-up" below is
+/* Built from last winter's workbook (2026_Winter_Bullpen_Tracking.xlsm) and the 4 snowman routines (2.2, E-015). Pitching
+   only: no hitter work is tracked in winter. Every routine starts with the same 15-pitch core block, so "core" below is
    the same test every week. The 2026 numbers are last winter's workbook averages. */
-var WROUT = {"Fastball Command": "FB and CH, wind-up only", "Breaking Ball & Stretch": "+ breaking ball, + stretch",
-             "Holding Runners": "+ slide step", "Hitter's Counts": "+ CH off the slide step, 2-0 breaking ball"};
+var WROUT = {"Snowman Fastball & Change-up": "FB and CH down the middle column, wind-up only", "Breaking Ball & First Situations": "+ breaking ball, first situations",
+             "Inner & Outer Thirds": "+ 2-strike put-away, slide step", "Compete": "every delivery, every situation"};
 var W26 = {pen: 45.9, fb: 46.7, os: 46.1, strike: 47.6};   /* last winter's workbook, pitcher average; H = on or next to the spot */
 var WGOALS = [
   {k: "pen", name: "Bullpen execution", unit: "%", goal: LADDER.pen, more: true, sub: "last 3 scripted pens · on or next to the called spot", lo: 35, hi: 85, dec: 1},
@@ -1384,9 +1384,9 @@ var WDATES = (function () { var s = {}; Object.keys(WINTER).forEach(function (id
 function wclass(lv, wide) {
   wide = wide && window.innerWidth > 900;
   var st = wstaff("All"), CL = [["Sr", "Seniors", "#7A4FB0"], ["Jr", "Juniors", "#2B6CB0"], ["So", "Sophomores", "#C85C1C"], ["Fr", "Freshmen", "#1B7043"]];
-  var head = '<section class="card"><h2>The same 25 pitches, every pen <small>on or next to the spot · ' + (lv === "All" ? "by class year" : "against the whole staff") + "</small></h2>";
+  var head = '<section class="card"><h2>The same 15 pitches, every pen <small>on or next to the spot · ' + (lv === "All" ? "by class year" : "against the whole staff") + "</small></h2>";
   if (!WDATES.length) return head + noChart("The chart starts with the first scripted pen.") + "</section>";
-  var line = function (g) { return WDATES.map(function (d) { var s = []; g.forEach(function (p) { p.pens.forEach(function (x) { if (x.d === d) s.push(x); }); }); return pool(s, "w"); }); };
+  var line = function (g) { return WDATES.map(function (d) { var s = []; g.forEach(function (p) { p.pens.forEach(function (x) { if (x.d === d) s.push(x); }); }); return pool(s, "core"); }); };
   var lines;
   if (lv === "All") {
     lines = CL.map(function (c) { var g = st.filter(function (p) { return p.cl === c[0]; }); return g.length ? {v: line(g), c: c[2], w: 1.8, key: c[1] + " (" + g.length + ")"} : null; }).filter(Boolean);
@@ -1400,9 +1400,9 @@ function wclass(lv, wide) {
   var ticks = [0, 1, 2, 3, 4].map(function (i) { return Math.round(lo + (hi - lo) * i / 4); });
   var key = '<div class="scalekey" style="margin:0 0 6px"><span><i style="width:16px;height:3px;background:#14213D"></i>' + lines.filter(function (l) { return l.key0; })[0].key0 + "</span>" + lines.filter(function (l) { return l.key; }).map(function (l) { return '<span><i style="width:16px;height:3px;background:' + l.c + '"></i>' + l.key + "</span>"; }).join("") + "</div>";
   return head + key +
-    lineChart({w: wide ? 1280 : 640, h: wide ? 260 : 240, n: WDATES.length, lo: lo, hi: hi, ticks: ticks, unit: "%", goal: LADDER.pen, more: true, label: "Execution on the 25 wind-up pitches by pen",
+    lineChart({w: wide ? 1280 : 640, h: wide ? 260 : 240, n: WDATES.length, lo: lo, hi: hi, ticks: ticks, unit: "%", goal: LADDER.pen, more: true, label: "Execution on the 15 core pitches by pen",
                xl: WDATES.map(function (d, i) { return wide || i % 3 === 0 || i === WDATES.length - 1 ? sd(d) : ""; }), lines: lines}) +
-    '<p class="note">Every routine keeps the same 25 wind-up pitches and only adds to them, so this line is the same test each week: a rise is real improvement, not an easier script. Class years are compared with each other, never a kid with a kid.</p></section>';
+    '<p class="note">Every routine starts with the same 15 pitches (fastballs and change-ups down the middle column), so this line is the same test each week: a rise is real improvement, not an easier script. Class years are compared with each other, never a kid with a kid.</p></section>';
 }
 function wroutines(lv) {
   var st = wstaff(lv), by = {}, order = [];
@@ -1422,10 +1422,13 @@ function wroutines(lv) {
 function wsitu(lv) {
   var st = wstaff(lv), all = [];
   st.forEach(function (p) { all = all.concat(p.pens); });
-  var rows = [["20", "2-0 off-speed strike", "CH or breaking ball to the middle", "Strike"],
-              ["R1", "Runner on 1st", "FB down and away, from the stretch", "On or next to the spot"],
-              ["R2", "Runner on 2nd", "FB down and away, slide step", "On or next to the spot"],
-              ["2K", "2 strikes, chase", "CH or breaking ball below and away, FB above the zone", "Finished out of the zone"]];
+  var rows = [["00", "0-0 first-pitch strike", "FB or CH middle-down", "Strike"],
+              ["20", "2-0 off-speed strike", "CH middle-down or breaking ball to the middle", "Strike"],
+              ["3B", "3 balls, must strike", "FB to the middle", "Strike"],
+              ["R1", "Runner on 1st", "FB or breaking ball middle-down, from the stretch", "On or next to the spot"],
+              ["R2", "Runner on 2nd", "FB middle-down or middle-up, slide step", "On or next to the spot"],
+              ["2K", "2 strikes, chase", "CH or breaking ball below the zone, FB above it", "Finished out of the zone"],
+              ["PA", "2 strikes, put-away", "FB to the inner or outer third, CH or breaking ball to the outer third", "On or next to the spot"]];
   return '<section class="card"><h2>The situations in the scripts <small>' + wwho(lv) + ', every routine that has them</small></h2><div class="scroll"><table><tr><th>Situation</th><th>The call</th><th>' + (lv === "All" ? "Staff" : clsName(lv)) + '</th></tr>' +
     rows.map(function (x) {
       var ok = 0, n = 0; all.forEach(function (s) { var a = s.sit[x[0]]; if (a) { ok += a[0]; n += a[1]; } });
@@ -1510,11 +1513,11 @@ function winterPlayers(g) {
 /* Last winter's score, with the fixes Jim approved ("I'm good with the fixes above"):
    - continuous points instead of bands: each piece is its percent / 6, so 60% = 10 points as before, with no
      cliff at a band edge and no ceiling at 60%;
-   - execution is scored on the same 25 wind-up pitches every routine repeats, so a kid who missed the early,
+   - execution is scored on the same 15-pitch core block every routine starts with, so a kid who missed the early,
      easier pens isn't penalized; fastball on those pitches; off-speed on every called change-up and breaking ball;
    - AO3+ points per batter faced (++ 2, +- 1, -+ 1, -- 0), x 5, so a full session of ++ is 10; counted from the
      first live AB session on, never per session;
-   - ranked once he has 4 pens; ties go to the 25-pitch execution, then more pens.
+   - ranked once he has 4 pens; ties go to the core-block execution, then more pens.
    One board for everyone; printed weekly for the bullpen area (Jim); seeds the 9-square at the end. */
 var WK = (function () {   /* the last pen day of each week */
   var by = {}; WDATES.forEach(function (d) { by[monday(d)] = d; });
@@ -1522,7 +1525,7 @@ var WK = (function () {   /* the last pen day of each week */
 })();
 function bscore(p, upto) {
   var pens = p.pens.filter(function (s) { return s.d <= upto; }), live = p.live.filter(function (s) { return s.d <= upto && s.ao3; });
-  var core = pool(pens, "w"), fb = pool(pens, "fb"), os = pool(pens, "os");
+  var core = pool(pens, "core"), fb = pool(pens, "fb"), os = pool(pens, "os");
   var pts = 0, bf = 0; live.forEach(function (s) { pts += s.ao3[0]; bf += s.ao3[1]; });
   var ao3 = bf ? pts / bf : null;
   var P = {core: core == null ? 0 : core / 6, fb: fb == null ? 0 : fb / 6, os: os == null ? 0 : os / 6, ao3: ao3 == null ? 0 : ao3 * 5};
@@ -1566,11 +1569,11 @@ function boardPage() {
     '<div class="stack">' + picker +
     '<section class="sheet board" id="sheet"><div class="sh-top"><div><b>Legend Titans Pitching · Winter Leaderboard</b><span>Through ' + sd(S.wk) + ", " + S.wk.slice(0, 4) +
     (prev ? " · arrows show the move since " + sd(WK[wi - 1]) : "") + '</span></div><div class="sh-btns"><button class="mini-btn" data-print="1">Print</button></div></div>' +
-    '<div class="scroll"><table><tr><th>#</th><th></th><th>Pitcher</th><th>Cl</th><th>Pens</th><th>Execution<br><small>25 wind-up pitches</small></th><th>Fastball</th><th>Off-speed</th><th>AO3+<br><small>per batter</small></th><th>Score</th></tr>' +
+    '<div class="scroll"><table><tr><th>#</th><th></th><th>Pitcher</th><th>Cl</th><th>Pens</th><th>Execution<br><small>15 core pitches</small></th><th>Fastball</th><th>Off-speed</th><th>AO3+<br><small>per batter</small></th><th>Score</th></tr>' +
     (rows || '<tr><td colspan="10" style="text-align:left;color:var(--muted)">The board starts once pitchers have 4 pens.</td></tr>') + "</table></div>" +
     (wait.length ? '<p class="note"><b>Not ranked yet</b> (4 pens to make the board): ' + wait.map(function (x) { return esc(x.p.name) + " (" + x.pens + (x.pens === 1 ? " pen" : " pens") + ")"; }).join(", ") + ".</p>" : "") +
     '<p class="note score-how"><b>How the score works.</b> Execution, fastball and off-speed are each your percent on or next to the called spot, divided by 6 (60% = 10 points). ' +
-    "Execution counts the same 25 wind-up pitches that are in every routine, so every pen is the same test. AO3+ starts with live ABs: per batter, ++ is 2, +- or -+ is 1, -- is 0, times 5. " +
+    "Execution counts the 15 pitches every routine starts with, so every pen is the same test; fastball is the 9 fastballs in them. Off-speed is every called change-up and breaking ball. AO3+ starts with live ABs: per batter, ++ is 2, +- or -+ is 1, -- is 0, times 5. " +
     "Strikes are never scored: a pen is about hitting the call. 4 pens to make the board; a tie goes to execution.</p></section>" +
     (S.seeds ? bracket : "") + "</div>";
 }
@@ -1579,8 +1582,8 @@ function boardPage() {
    you get one scouting report with everything." Each pitcher's plan grades pitch type x called spot only ("skip the
    situations/windup vs stretch"), winter pens and live ABs weighted equally, then spring games added as they come.
    Under 5 pitches: not enough yet. 5 to 9: an early read. 10 or more: a full number, and it can make the call sheet. */
-/* the bullpen v45 numbers (E-024, the middle snowman) */
-var PSPOT = [[7, "Above the zone"], [2, "Up & in"], [1, "Middle-up"], [0, "Middle"], [4, "Middle-down"], [3, "Down & in"], [5, "Down & away"], [6, "Below the zone"]];
+/* the bullpen v45 numbers (E-024, the middle snowman); 8 and 9, the inner and outer thirds, since bullpen v52 */
+var PSPOT = [[7, "Above the zone"], [2, "Up & in"], [1, "Middle-up"], [8, "Middle-in"], [0, "Middle"], [9, "Middle-away"], [4, "Middle-down"], [3, "Down & in"], [5, "Down & away"], [6, "Below the zone"]];
 var PTYPE = [["FB", "Fastball"], ["CH", "Change-up"], ["CB", "Breaking ball"]];
 /* each pitch and spot he has been called on: scripted pens and live ABs weighted equally, spring games beside them */
 function plan(p) {
@@ -1615,7 +1618,7 @@ var PBINS = (function (g) {   /* diverging around the pen goal: orange below, gr
           [e[4], "b1", lab(e[3], e[4])], [e[5], "b2", lab(e[4], e[5])], [101, "b3", e[5] + "% and up"]];
 })(LADDER.pen);
 function ptone(v) { for (var i = 0; i < PBINS.length; i++) if (v < PBINS[i][0]) return PBINS[i][1]; return "b3"; }
-var PCELL = {0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3], 6: [4, 2], 7: [0, 2]};
+var PCELL = {0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3], 6: [4, 2], 7: [0, 2], 8: [2, 1], 9: [2, 3]};
 function pzone(c, t) {
   var at = {}; Object.keys(PCELL).forEach(function (k) { at[PCELL[k][0] + "," + PCELL[k][1]] = +k; });
   var h = "";

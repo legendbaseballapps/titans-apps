@@ -9,7 +9,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
-const { season } = require("./season-gen");
+const { season, ROUTINES } = require("./season-gen");
 
 const ROOT = path.join(__dirname, "..", "..");
 const FILES = (process.env.DASH_MODEL ? [path.join(ROOT, "dashboard", "Code.gs"), process.env.DASH_MODEL] : ["Code.gs", "Model.gs"].map((f) => path.join(ROOT, "dashboard", f)));
@@ -26,11 +26,11 @@ function load(T, comments, me) {
   const S = ctx.settings_(ss);
   const cm = {};
   Object.keys(comments || {}).forEach((lv) => { const t = comments[lv], h = t[0]; cm[lv] = t.slice(1).map((r) => Object.fromEntries(h.map((k, i) => [k, r[i]]))); });
-  return { M: ctx.buildModel_(rows, { settings: S, today: "2027-04-17", me: me || "coachv@example.com", comments: cm }), rows, S };
+  return { M: ctx.buildModel_(rows, { settings: S, today: "2027-04-17", me: me || "coachv@example.com", comments: cm }), rows, S, ctx };
 }
 const G = season();
 const T = G.sheet;
-const { M, rows, S } = load(T, G.comments);
+const { M, rows, S, ctx } = load(T, G.comments);
 const recs = new Set(rows("Records").map((r) => r.RecordID));
 const kept = (n) => rows(n).filter((r) => recs.has(r.RecordID) && String(r.Practice || "").toUpperCase() !== "Y");
 const LV = ["Varsity", "JV", "Sophomore", "Freshman"];
@@ -80,12 +80,22 @@ const sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
 {
   const bp = kept("Bullpen_Pitches");
   const sessions = {};
-  bp.forEach((r) => { const k = r.PitcherID + "|" + r.SessionID + "|" + r.Mode; const s = sessions[k] = sessions[k] || { ok: 0, g: 0, w: [0, 0], n: 0, abs: {} }; s.n++;
-    if (/^(Spot|Close|Miss)$/.test(r.Result) && !/Glove|Unknown/.test(r.CallSource)) { s.g++; if (r.Result !== "Miss") s.ok++; if (r.CalledWS === "W" && r.Mode === "Script") { s.w[1]++; if (r.Result !== "Miss") s.w[0]++; } }
+  bp.forEach((r) => { const k = r.PitcherID + "|" + r.SessionID + "|" + r.Mode; const s = sessions[k] = sessions[k] || { ok: 0, g: 0, core: [0, 0], n: 0, abs: {} }; s.n++;
+    if (/^(Spot|Close|Miss)$/.test(r.Result) && !/Glove|Unknown/.test(r.CallSource)) { s.g++; if (r.Result !== "Miss") s.ok++; if (r.Mode === "Script" && +r.PitchNo <= 15) { s.core[1]++; if (r.Result !== "Miss") s.core[0]++; } }
     if (r.Mode === "Live" && r.AO3plus) s.abs[r.AB] = r.AO3plus; });
   let n = 0, all = 0;
-  Object.keys(M.pens).forEach((pid) => M.pens[pid].forEach((P) => { all++; const s = sessions[pid + "|" + P.sid + "|" + P.mode]; if (s && s.ok === P.ok && s.g === P.g && s.n === P.n && s.w[0] === P.w[0] && s.w[1] === P.w[1]) n++; }));
-  eq(n, all, "every pen's execution, wind-up execution and pitch count");
+  Object.keys(M.pens).forEach((pid) => M.pens[pid].forEach((P) => { all++; const s = sessions[pid + "|" + P.sid + "|" + P.mode]; if (s && s.ok === P.ok && s.g === P.g && s.n === P.n && s.core[0] === P.core[0] && s.core[1] === P.core[1]) n++; }));
+  eq(n, all, "every pen's execution, core-block execution and pitch count");
+  /* 2.2: the core block. The model's CORE is the first 15 calls of every routine the Bullpen Chart ships */
+  const CORE = ctx.CORE.join(" ");
+  ROUTINES.forEach((R) => eq(R[2].slice(0, 15).map((c) => c[0] + c[1] + (c[2] === "W" && !c[3] ? "" : "!")).join(" "), CORE, R[0] + ": pitches 1 to 15 are the core block, wind-up, no situation"));
+  {
+    const mc = (o, mode) => ctx.mCore_(Object.assign({ PitchNo: 1, CalledType: "FB", CalledWS: "W", CalledSpot: 1, Situation: "" }, o), mode || "Script");
+    eq([mc({}), mc({ CalledWS: "S" }), mc({ PitchNo: 15, CalledType: "CH", CalledSpot: 0 })].join(), "true,true,true", "core: pitch 1, the same from the stretch (stretch-only), pitch 15");
+    eq([mc({ PitchNo: 16 }), mc({ CalledSpot: 5 }), mc({ CalledType: "CH" }), mc({ Situation: "R1" }), mc({}, "Free"), mc({}, "Live")].join(), "false,false,false,false,false,false", "not core: pitch 16, another call, a situation, freeform, live");
+    const pre = [["FB",4],["FB",5],["FB",3],["FB",5],["FB",3],["CH",5],["CH",4],["CB",5],["CB",6],["FB",5],["FB",3],["CH",5],["FB",4],["CB",6],["FB",7]];
+    eq(pre.filter((c, i) => mc({ PitchNo: i + 1, CalledType: c[0], CalledSpot: c[1] })).length, 0, "a Pre-Game pen puts nothing in the core block");
+  }
   eq(all, Object.keys(sessions).length, "every pitcher's every pen");
   /* AO3+: ++ 2, +- and -+ 1, -- 0, per batter */
   n = 0; let live = 0;
@@ -94,11 +104,27 @@ const sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
   eq(n, live, "every live session's AO3+ points");
   ok(live > 20, "the season has live AB sessions (" + live + ")");
   /* the situations: 2-0 is graded on the strike, 2-strike chase on finishing out of the zone */
-  const t20 = bp.filter((r) => r.Situation === "20"), t2k = bp.filter((r) => r.Situation === "2K");
+  const t20 = bp.filter((r) => String(r.Situation) === "20"), t2k = bp.filter((r) => r.Situation === "2K");
   const m20 = [0, 0], m2k = [0, 0];
   Object.values(M.pens).forEach((L) => L.forEach((P) => { const a = P.sit["20"], b = P.sit["2K"]; if (a) { m20[0] += a[0]; m20[1] += a[1]; } if (b) { m2k[0] += b[0]; m2k[1] += b[1]; } }));
   eq(m20.join("/"), t20.filter((r) => r.Strike === "Y").length + "/" + t20.length, "2-0 off-speed strike, graded on the strike");
   eq(m2k.join("/"), t2k.filter((r) => r.Strike === "N").length + "/" + t2k.length, "2-strike chase, graded on finishing out of the zone");
+  /* 2.2: 0-0 and 3-ball on the strike, the put-away on the spot. The Sheet holds 00 as the number 0. */
+  const got = (k) => { const m = [0, 0]; Object.values(M.pens).forEach((L) => L.forEach((P) => { const a = P.sit[k]; if (a) { m[0] += a[0]; m[1] += a[1]; } })); return m.join("/"); };
+  const t00 = bp.filter((r) => r.Situation === 0), t3b = bp.filter((r) => r.Situation === "3B"), tpa = bp.filter((r) => r.Situation === "PA");
+  ok(t00.length > 20 && t3b.length > 20 && tpa.length > 20, "the season has 0-0, 3-ball and put-away pitches (" + [t00.length, t3b.length, tpa.length].join(", ") + ")");
+  eq(got("00"), t00.filter((r) => r.Strike === "Y").length + "/" + t00.length, "0-0 first-pitch strike, graded on the strike, read back from the Sheet's 0");
+  eq(got("3B"), t3b.filter((r) => r.Strike === "Y").length + "/" + t3b.length, "3 balls, graded on the strike");
+  {   /* every shipped 3-ball pitch is called to the middle, where a strike and "next to the spot" are the same 9 boxes,
+         so turn one into a strike that missed its spot: it must still count */
+    const T2 = JSON.parse(JSON.stringify(T)), h = T2.Bullpen_Pitches[0], col = (k) => h.indexOf(k);
+    const x = T2.Bullpen_Pitches.findIndex((r) => r[col("Situation")] === "3B" && r[col("Strike")] === "Y");
+    T2.Bullpen_Pitches[x][col("CalledSpot")] = 7; T2.Bullpen_Pitches[x][col("Result")] = "Miss";
+    const M2 = load(T2, G.comments).M, m = [0, 0];
+    Object.values(M2.pens).forEach((L) => L.forEach((P) => { const a = P.sit["3B"]; if (a) { m[0] += a[0]; m[1] += a[1]; } }));
+    eq(m.join("/"), got("3B"), "a 3-ball strike that missed its spot still counts as a strike");
+  }
+  eq(got("PA"), tpa.filter((r) => r.Result !== "Miss").length + "/" + tpa.length, "2-strike put-away, graded on the spot");
   /* pen reflections join on the session */
   const rf = rows("Reflections").filter((r) => r.Kind === "pen");
   eq(sum(Object.values(M.pens), (L) => L.filter((P) => P.refl).length), new Set(rf.map((r) => r.RecordID + "|" + r.PlayerID)).size, "pens with a reflection");

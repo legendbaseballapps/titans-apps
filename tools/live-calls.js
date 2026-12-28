@@ -54,7 +54,7 @@ const zone = (pg, r, c) => pg.click('#zone button[data-r="' + r + '"][data-c="' 
 
   console.log("BULLPEN v48 · the call pad");
   let pg = await open(b, "live");
-  is("the 8 numbered boxes are the calls, the other 17 can't be called", await pad(pg), {callable: "72103456", dead: 17, on: "", hint: "Tap what was called, every pitch"});
+  is("the 10 numbered boxes are the calls, the other 15 can't be called", await pad(pg), {callable: "7218093456", dead: 15, on: "", hint: "Tap what was called, every pitch"});
   is("  laid out like the location grid: 7 top middle, 2 up and in, 6 below", await pg.evaluate(() => { const b = [...document.querySelectorAll("#lvPad button")]; return [b[2].textContent, b[6].textContent, b[22].textContent]; }), ["7", "2", "6"]);
   is("no Location buttons and no 'no spot called' in a live AB", await pg.evaluate(() => [...document.querySelectorAll('#f-spot button[data-s]')].some(b => b.offsetParent)), false);
 
@@ -163,7 +163,7 @@ const zone = (pg, r, c) => pg.click('#zone button[data-r="' + r + '"][data-c="' 
 
   console.log("\nFREEFORM AND SCRIPT PENS ARE UNCHANGED");
   pg = await open(b, "free");
-  is("freeform keeps its Location buttons, no pad", await pg.evaluate(() => [document.querySelectorAll('#f-spot button[data-s]').length, !document.getElementById("lvAb").hidden]), [8, false]);
+  is("freeform keeps its Location buttons, no pad", await pg.evaluate(() => [document.querySelectorAll('#f-spot button[data-s]').length, !document.getElementById("lvAb").hidden]), [10, false]);
   await zone(pg, 3, 3);
   is("  and its call sticks: a pitch with no tap on the buttons is taken", (await pitches(pg)).length, 1);
   is("no page errors", pg.errs, []);

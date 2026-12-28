@@ -16,7 +16,15 @@
 
 var MODEL_V = 1;
 var GTYPE = {FB: "FB", CT: "FB", SL: "CB", CB: "CB", CH: "CH", SP: "CH"};     /* fastball / breaking ball / change-up */
-var BSPOT = {"3,3": 0, "2,3": 1, "2,2": 2, "4,2": 3, "4,3": 4, "4,4": 5, "5,3": 6, "1,3": 7};   /* 1-based row,col -> location 0-7 */
+var BSPOT = {"3,3": 0, "2,3": 1, "2,2": 2, "4,2": 3, "4,3": 4, "4,4": 5, "5,3": 6, "1,3": 7, "3,2": 8, "3,4": 9};   /* 1-based row,col -> location 0-9 */
+/* 2.2 (E-015): the core block. Pitches 1 to 15 are the same calls in the same order in all four winter routines
+   (bullpen/templates.js), so they are the same test every pen. A pitch counts as core when its number AND its
+   call match, whatever the delivery (a stretch-only pitcher throws the same block from the stretch), so Pre-Game,
+   a changed call or a hand-built script never lands in it. */
+var CORE = ["FB1", "FB1", "FB1", "FB0", "FB0", "FB0", "FB4", "FB4", "FB4", "CH4", "CH4", "CH4", "CH0", "CH0", "CH0"];
+function mCore_(r, mode) {
+  return mode === "Script" && !s_(r.Situation).trim() && CORE[num_(r.PitchNo) - 1] === mUp_(r.CalledType) + s_(r.CalledSpot).trim();
+}
 var M_HITS = {"1B": 1, "2B": 2, "3B": 3, "HR": 4};
 var M_NOAB = {BB: 1, IBB: 1, HBP: 1, SAC: 1, SF: 1, CI: 1};
 var M_TRAJ = {GO: "GB", FC: "GB", DP: "GB", SAC: "GB", SF: "FB", LO: "LD", FO: "FB", HR: "FB", PO: "PU"};
@@ -147,13 +155,13 @@ function buildModel_(get, opt) {
     var mode = mUp_(r.Mode) === "LIVE" ? "Live" : mUp_(r.Mode) === "FREEFORM" ? "Free" : "Script";
     var sid = s_(r.SessionID || r.RecordID), k = sid + "|" + p.id + "|" + mode, P = pens[k];
     if (!P) P = pens[k] = {sid: sid, id: p.id, d: dstr_(r.Date), mode: mode, tpl: s_(r.Template), n: 0, st: 0, g: 0, ok: 0,
-                           w: [0, 0], fb: [0, 0], os: [0, 0], del: {}, sit: {}, miss: {}, cells: {}, abs: {}};
+                           core: [0, 0], fb: [0, 0], os: [0, 0], del: {}, sit: {}, miss: {}, cells: {}, abs: {}};
     P.n++; if (mUp_(r.Strike) === "Y") P.st++;
     var res = mUp_(r.Result), src = mUp_(r.CallSource), t = GTYPE[mUp_(r.CalledType)] || "FB", ws = mUp_(r.CalledWS) || "W";
     if ((res === "SPOT" || res === "CLOSE" || res === "MISS") && src !== "GLOVE" && src !== "UNKNOWN") {
       var ok = res !== "MISS";
       P.g++; if (ok) P.ok++;
-      if (ws === "W" && mode === "Script") { P.w[1]++; if (ok) P.w[0]++; if (t === "FB") { P.fb[1]++; if (ok) P.fb[0]++; } }
+      if (mCore_(r, mode)) { P.core[1]++; if (ok) P.core[0]++; if (t === "FB") { P.fb[1]++; if (ok) P.fb[0]++; } }
       if (t !== "FB") { P.os[1]++; if (ok) P.os[0]++; }
       mPair_(P.del, ws, ok);
       var sp = s_(r.CalledSpot);
@@ -166,9 +174,11 @@ function buildModel_(get, opt) {
       }
     }
     var si = s_(r.Situation).trim();
+    if (si === "0") si = "00";                              /* the Sheet keeps the code 00 as the number 0 */
     if (si) {
-      /* 2-0 is graded on the strike, 2-strike chase on finishing out of the zone, runner reps on the spot */
-      if (si === "20") mPair_(P.sit, si, mUp_(r.Strike) === "Y");
+      /* 0-0, 2-0 and 3-ball are graded on the strike, 2-strike chase on finishing out of the zone, runner reps
+         and the 2-strike put-away on the spot */
+      if (si === "00" || si === "20" || si === "3B") mPair_(P.sit, si, mUp_(r.Strike) === "Y");
       else if (si === "2K") mPair_(P.sit, si, mUp_(r.Strike) === "N");
       else if (res === "SPOT" || res === "CLOSE" || res === "MISS") mPair_(P.sit, si, res !== "MISS");
     }

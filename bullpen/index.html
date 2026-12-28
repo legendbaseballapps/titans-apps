@@ -680,6 +680,7 @@ footer{max-width:1340px;margin:0 auto;padding:14px 16px 30px;color:var(--ink-3);
             <span><b>0</b> Middle</span><span><b>1</b> Middle-up</span><span><b>2</b> Up &amp; in</span>
             <span><b>3</b> Down &amp; in</span><span><b>4</b> Middle-down</span><span><b>5</b> Down &amp; away</span>
             <span><b>6</b> Below the zone</span><span><b>7</b> Above the zone</span>
+            <span><b>8</b> Middle-in</span><span><b>9</b> Middle-away</span>
           </div>
         </div>
       </div>
@@ -1009,8 +1010,13 @@ function wsOK(k){ return k==="W" || k==="S" || k==="SS"; }
    "2 strikes chase", "2K chase" and "chase 2 strikes" are three things to Excel.
    The code is stored and exported; the label is what anybody reads. Both go in
    the CSV so renaming a label can never orphan an old file. */
-var SITS = [{k:"R1",l:"Runner on 1B"},{k:"R2",l:"Runner on 2B"},
-            {k:"2K",l:"2 strikes, chase"},{k:"20",l:"2-0 O/S strike"}];
+/* v52 (E-015): 00, 3B and PA are new, listed the way an at-bat goes. 00, 20 and 3B are
+   graded on the strike, 2K on finishing out of the zone, the runners and PA on the spot
+   (the dashboard does that grading; here a pitch is always graded on its spot). */
+var SITS = [{k:"00",l:"0-0 first-pitch strike"},{k:"20",l:"2-0 O/S strike"},
+            {k:"3B",l:"3 balls, must strike"},
+            {k:"R1",l:"Runner on 1B"},{k:"R2",l:"Runner on 2B"},
+            {k:"2K",l:"2 strikes, chase"},{k:"PA",l:"2 strikes, put-away"}];
 function sitLabel(k){
   if(!k) return "";
   for(var i=0;i<SITS.length;i++) if(SITS[i].k===k) return SITS[i].l;
@@ -1051,7 +1057,9 @@ function resLabel(k){
    Catcher's view, In on the left. The Pitch Chart's call pad carries the same
    numbers, so "fastball 1" means the same box in the bullpen and in a game.
    Until v44 the six were 0 Middle, 1 Up above the zone, 2 Up & in, 3 Down & in,
-   4 Down & away, 5 Below & away; migrateSpots() converts anything saved before. */
+   4 Down & away, 5 Below & away; migrateSpots() converts anything saved before.
+   v52 (E-015): 8 middle-in and 9 middle-away, the inner and outer thirds at the belt,
+   for the 2-strike put-away. 0 to 7 did not move, so nothing saved needs converting. */
 var SPOTS = {
   0:{r:2,c:2,l:"Middle"},
   1:{r:1,c:2,l:"Middle-up"},
@@ -1060,9 +1068,11 @@ var SPOTS = {
   4:{r:3,c:2,l:"Middle-down"},
   5:{r:3,c:3,l:"Down & away"},
   6:{r:4,c:2,l:"Below the zone"},
-  7:{r:0,c:2,l:"Above the zone"}
+  7:{r:0,c:2,l:"Above the zone"},
+  8:{r:2,c:1,l:"Middle-in"},
+  9:{r:2,c:3,l:"Middle-away"}
 };
-var SPOTKEYS = [0,1,2,3,4,5,6,7];
+var SPOTKEYS = [0,1,2,3,4,5,6,7,8,9];
 var SPOT_V = 2;                       /* the numbering above; 1 = the six used through v44 */
 var OLD_SPOT = {0:0, 1:7, 2:2, 3:3, 4:5, 5:6};
 /* Every "spot" saved under the old numbers, wherever it sits (the script, each
@@ -1514,7 +1524,7 @@ function cur(){ return byId(S.cur); }
    gateWipe(), wipeEverything(), WIPE_KEYS, the #wipeBox markup and its listener. */
 var ALLOW_WIPE = false;
 
-var BUILD = "v51";
+var BUILD = "v52";
 
 /* ======================= DASHBOARD UPLOAD =======================
    Where a filed session goes: the Titans Upload Receiver, an Apps Script web app
@@ -1608,7 +1618,7 @@ function unrle(groups){
   groups.forEach(function(g){
     var n=Math.max(1, Math.min(200, g[0]|0));
     for(var i=0;i<n;i++) out.push({id:uid(), type:String(g[1]), ws:(wsOK(String(g[2])) ? String(g[2]) : "S"),
-                                   spot:Math.max(0,Math.min(7,+g[3]||0)), sit:String(g[4]||"")});
+                                   spot:Math.max(0,Math.min(SPOTKEYS.length-1,+g[3]||0)), sit:String(g[4]||"")});
   });
   return out;
 }
@@ -2594,14 +2604,14 @@ function drawFree(){
 
   el("f-sit").innerHTML = sitOpts(f.sit);
 }
-/* v47: the Live AB call pad. The catcher's view, In on the left, the same 5x5 and the same 0 to 7 as
-   the Pitch Chart's pad and the script; only the 8 numbered boxes can be called (the bullpen grades
-   against its 8 locations). Hollow until called, orange when called; dashed on the glove. */
+/* v47: the Live AB call pad. The catcher's view, In on the left, the same 5x5 as the Pitch Chart's pad
+   and the same numbers as the script; only the numbered boxes can be called (the bullpen grades
+   against its 10 locations). Hollow until called, orange when called; dashed on the glove. */
 var SPOTAT = {};
 SPOTKEYS.forEach(function(k){ SPOTAT[SPOTS[k].r + "-" + SPOTS[k].c] = k; });
 function drawLivePad(p){
-  /* v48: the Pitch Chart's pad. The 8 numbered boxes are the calls (Jim, Nov 16: "Only the 8 numbered");
-     the other 17 are drawn, dimmed. Every call in THIS at-bat is marked where it was called, hollow, with
+  /* v48: the Pitch Chart's pad. The numbered boxes are the calls (Jim, Nov 16: "Only the 8 numbered"; 10 since v52);
+     the other 15 are drawn, dimmed. Every call in THIS at-bat is marked where it was called, hollow, with
      its pitch number in the at-bat and the pitch type, so pitch 3 here and pitch 3 on the location grid are
      the same pitch. The call waiting for its pitch is dashed. */
   var f = pfree(p), lc = plc(p), ai = abTarget(p), ps = abPitches(p, ai), marks = {};

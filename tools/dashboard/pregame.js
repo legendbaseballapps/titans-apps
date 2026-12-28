@@ -96,7 +96,8 @@ const nm = (id) => who(id).PitcherFirst + " " + who(id).PitcherLast;
   const click = async (sel) => { const e = await pg.$(sel); if (!e) return false; await e.click(); await pg.waitForTimeout(30); return true; };
 
   console.log("DASHBOARD 2.1 · PRE-GAME -> LIVE ABs");
-  eq(/dashboard 2\.1 \(Dec 2026\)/.test(await pg.innerText(".foot")), true, "the footer says dashboard 2.1");
+  const VER = fs.readFileSync(path.join(ROOT, "dashboard", "Code.gs"), "utf8").match(/var VERSION = "([^"]+)"/)[1];   /* from the source, so a bump never turns this red */
+  eq((await pg.innerText(".foot")).includes(VER), true, "the footer says " + VER);
   await click('[data-season="Winter"]'); await click('#nav [data-cls="All"]'); await click('#sub [data-tab="teams"]');
   const card = () => pg.evaluate(() => { const s = [...document.querySelectorAll("section.card")].find((c) => /^Pre-Game → Live ABs/.test(c.querySelector("h2").textContent));
     return s ? [...s.querySelectorAll("tr[data-open]")].map((tr) => [tr.querySelector("td.name").textContent.replace(/ also .*$/, "").trim(), ...[...tr.cells].slice(2).map((td) => td.textContent.trim())]) : null; });

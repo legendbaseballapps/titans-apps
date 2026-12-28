@@ -52,7 +52,7 @@ const shown = id => `(function(){ var b=document.getElementById(${JSON.stringify
     is("a pitcher with no script: says to load a template", await ev(pg, '/^Not yet\\. Still needed: a script\\. Load a template, or set .+ to Freeform or Live ABs\\.$/.test(document.getElementById("readyMsg").textContent)'), true);
     is("  still waiting", await ev(pg, 'document.getElementById("btnStart").disabled'), true);
     await ev(pg, '(function(){ var t=document.getElementById("tplPick"); t.value=t.options[1].value; t.dispatchEvent(new Event("change",{bubbles:true})); document.getElementById("tplLoad").click(); var y=document.querySelector(".askwrap [data-yes]"); if(y) y.click(); })()');
-    is("with a template: ready, and says what is set", await ev(pg, 'document.getElementById("readyMsg").textContent'), "✓ Ready. 1 pitcher · Fastball Command · 25 pitches");
+    is("with a template: ready, and says what is set", await ev(pg, 'document.getElementById("readyMsg").textContent'), "✓ Ready. 1 pitcher · Snowman Fastball & Change-up · 25 pitches");
     is("  the box turns green", await ev(pg, 'document.getElementById("readyPanel").classList.contains("ready")'), true);
     is("  Start charting is live", await ev(pg, 'document.getElementById("btnStart").disabled'), false);
     await pg.click("#btnStart");

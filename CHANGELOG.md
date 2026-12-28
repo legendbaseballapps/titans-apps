@@ -17,16 +17,16 @@ old one — tap the amber stamp to fix it.
 
 | App | Source & folder | Live on GitHub Pages |
 |---|---|---|
-| **Bullpen Chart** | **v51** (Dec 2: Go live) | **v51 live Dec 2** (checked: the live index, sw.js and guide all say v51, with Go live in the app and the guide; v49 PitchSafe removed and v50 Pre-Game went live earlier the same day). Before Jan 8: open it online on each iPad and check the header says v51 | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
+| **Bullpen Chart** | **v52** (Dec 28: the snowman set) | **v52 not pushed yet.** Must be live before the Jan 8 freeze; then open it online on each iPad and check the header says v52. **v51 live Dec 2** (checked: the live index, sw.js and guide all say v51, with Go live in the app and the guide; v49 PitchSafe removed and v50 Pre-Game went live earlier the same day) | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
 | **Pitch Chart** (game) | **v38** | **v38 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v37, the opponent list picked on Setup) |
 | **Offense Chart** | **v56** | **v56 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v55, the opponent list picked on Setup) |
 | **Receiver** | **receiver 4** | Redeploy as a new version of the same deployment (URL and key unchanged). Includes receiver 3 (game notes) |
-| **Player cards** | **cards 4.6** (`cards/`), **reflections 3** (`reflections/`, its own Apps Script project) | **cards 4.6 live Dec 1** (deployed with clasp as version 13, "cards 4.6", on the same deployment, so the link is unchanged; it had been saved Nov 18 but the web app was still on version 12, "Cards 4.5", see below). A Winter Level flags every pitching coach. **reflections 3 live Nov 17** (shows Google's real reason on No access; Jim deployed it). **cards 4.5 deployed Nov 18** as a New version (Jim; pen cards read the new location numbers; game cards keep glove and unknown calls apart). Test mode. Next: the test-mode run; student emails requested from the school (head coach, Nov 18), parents reply only to opt out or ask for a copy; one delivery test to a school address; then `SEND_MODE` live before Jan 8 |
-| **Demo page** | `demo/index.html` | **Rebuilt Nov 11, pushed by Jim Nov 18** (with the Players' session card, the group card and the run of show). Rebuild with `tools/demo-build.js`, then `LIVE=1`, then `tools/demo-page.py` |
-| **Sample card page** | **sample 7** (`cards/sample.html`, `cards/sample-sw.js`) | **sample 7 pushed by Jim Nov 18** (the pen card's spot numbers, the middle snowman). Rebuild with `tools/cards/sample-page.js` |
-| **Coaches dashboard** | **dashboard 2.1** (Dec 2: Pre-Game → Live ABs on Winter). Before that, **dashboard 2.0** (`dashboard/Code.gs`, `Model.gs`, `Comments.gs`, `Dash.html`): the full dashboard (sandbox v36, real numbers), coach comments, GameChanger import | **dashboard 2.1 live Dec 2** (Jim deployed it with clasp as version 12, "Dashboard 2.1", on the same deployment, so the link is unchanged; the deployment ID is in `dashboard/deploy-ids.txt` on the laptop). **dashboard 2.0.5 live** (checked Dec 1 with clasp: the deployment is on version 11, "Dashboard 2.0.5", and the live code matches the repo) (reflections fold: the newest is open, the rest one line each, plus Show N older). **2.0.4 live Nov 18** (Winter comment box for pitchers with no level, written by the pitching coaches). **2.0.3 live Nov 18** (pen reflections and pen notes on the player page). **2.0.2 live Nov 18** (pens-only pitchers with no Level show on Winter; No access says why). **dashboard 2.0.1 live Nov 16, rolled out to all 11 coaches Nov 18** (coach setup guide: `Claude outputs/dashboard-coach-setup/Coaches Dashboard Setup.pdf`; Jim deployed it; the /exec link shows the version in the footer and the coach's name). Comments spreadsheet set up. 2.0 was deployed first the same day and showed every page empty (see 2.0.1 below). To update later: paste the changed files, then Deploy > Manage deployments > edit > Version: **New version** (leaving the old number keeps the link on the old code) **dashboard 1.4 live Nov 13** (Jim deployed it and re-imported 2026). The Coaches tab header must read exactly `Google account` |
+| **Player cards** | **cards 4.7** (Dec 28: locations 8 and 9; `cards/`), **reflections 3** (`reflections/`, its own Apps Script project) | **cards 4.7 not deployed yet** (goes out with bullpen v52). **cards 4.6 live Dec 1** (deployed with clasp as version 13, "cards 4.6", on the same deployment, so the link is unchanged; it had been saved Nov 18 but the web app was still on version 12, "Cards 4.5", see below). A Winter Level flags every pitching coach. **reflections 3 live Nov 17** (shows Google's real reason on No access; Jim deployed it). **cards 4.5 deployed Nov 18** as a New version (Jim; pen cards read the new location numbers; game cards keep glove and unknown calls apart). Test mode. Next: the test-mode run; student emails requested from the school (head coach, Nov 18), parents reply only to opt out or ask for a copy; one delivery test to a school address; then `SEND_MODE` live before Jan 8 |
+| **Demo page** | `demo/index.html` | **Rebuilt Dec 28, not pushed yet** (its bullpen pen is on Compete; both games unchanged. `PEN=1 node tools/demo-build.js` rebuilds only the pen). **Rebuilt Nov 11, pushed by Jim Nov 18** (with the Players' session card, the group card and the run of show). Rebuild with `tools/demo-build.js`, then `LIVE=1`, then `tools/demo-page.py` |
+| **Sample card page** | **sample 8** (Dec 28; `cards/sample.html`, `cards/sample-sw.js`) | **sample 8 not pushed yet** (goes out with bullpen v52). **sample 7 pushed by Jim Nov 18** (the pen card's spot numbers, the middle snowman). Rebuild with `tools/cards/sample-page.js` |
+| **Coaches dashboard** | **dashboard 2.2** (Dec 28: the snowman set). Before that, **dashboard 2.1** (Dec 2: Pre-Game → Live ABs on Winter), **dashboard 2.0** (`dashboard/Code.gs`, `Model.gs`, `Comments.gs`, `Dash.html`): the full dashboard (sandbox v36, real numbers), coach comments, GameChanger import | **dashboard 2.2 not deployed yet** (goes out with bullpen v52). **dashboard 2.1 live Dec 2** (Jim deployed it with clasp as version 12, "Dashboard 2.1", on the same deployment, so the link is unchanged; the deployment ID is in `dashboard/deploy-ids.txt` on the laptop). **dashboard 2.0.5 live** (checked Dec 1 with clasp: the deployment is on version 11, "Dashboard 2.0.5", and the live code matches the repo) (reflections fold: the newest is open, the rest one line each, plus Show N older). **2.0.4 live Nov 18** (Winter comment box for pitchers with no level, written by the pitching coaches). **2.0.3 live Nov 18** (pen reflections and pen notes on the player page). **2.0.2 live Nov 18** (pens-only pitchers with no Level show on Winter; No access says why). **dashboard 2.0.1 live Nov 16, rolled out to all 11 coaches Nov 18** (coach setup guide: `Claude outputs/dashboard-coach-setup/Coaches Dashboard Setup.pdf`; Jim deployed it; the /exec link shows the version in the footer and the coach's name). Comments spreadsheet set up. 2.0 was deployed first the same day and showed every page empty (see 2.0.1 below). To update later: paste the changed files, then Deploy > Manage deployments > edit > Version: **New version** (leaving the old number keeps the link on the old code) **dashboard 1.4 live Nov 13** (Jim deployed it and re-imported 2026). The Coaches tab header must read exactly `Google account` |
 | **Dashboard sample page** | **dashboard sample 1** (`dashboard/sample.html`) | **Pushed by Jim Nov 18.** The 1.x one-page summary on a made-up season. Rebuild with `tools/dashboard/sample-page.js` |
-| **Dashboard demo page** | **dashboard demo 1** (`dashboard/demo.html`, built from dashboard 2.1) | **Pushed Dec 10, live** (checked: Pages serves it, and the demo page links to it). The whole dashboard on a made-up full 2027 season, every level; linked from the demo page. Rebuild with `tools/dashboard/demo-page.js` after any dashboard change |
+| **Dashboard demo page** | **dashboard demo 1** (`dashboard/demo.html`, built from dashboard 2.1; rebuilt from 2.2 on Dec 28, not pushed yet) | **Pushed Dec 10, live** (checked: Pages serves it, and the demo page links to it). The whole dashboard on a made-up full 2027 season, every level; linked from the demo page. Rebuild with `tools/dashboard/demo-page.js` after any dashboard change |
 
 **The site moved Oct 14, 2026** to the program-owned account: **legendbaseballapps.github.io/titans-apps** (repo transferred from vaughnzj, so the live files, including the real `roster.js`, moved as they were). Every iPad installs from the new link; History saved under the old address does not carry over. The Coach's Guides in the pending builds (bullpen v31, game v23, offense v42) carry the new address, so pushing those builds is what puts it on the iPads.
 
@@ -107,6 +107,17 @@ is only for app code.
 - Tests: `tools/demo-live-check.js` loads it, charts a 4-pitch strikeout in the Pitch Chart and a pitch in the Offense Chart; `tools/demo-check.js` still all ok.
 
 ## Coaches dashboard (Titans Coaches Dashboard)
+
+### dashboard 2.2 · Dec 28, 2026
+**Headline:** Winter reads the snowman set (bullpen v52): the week-to-week line and the leaderboard compare the 15-pitch core block.
+
+- **The core block:** "The same 15 pitches, every pen" and the leaderboard's Execution and Fastball now count pitches 1 to 15 of the four winter routines instead of every wind-up pitch. The later routines have wind-up pitches outside the core, so the old rule would have compared different tests. A pitch counts when its number **and** its call match, so a changed call, a hand-built script or a Pre-Game pen never lands in it.
+- **What that changes for two groups:** a **stretch-only** pitcher now has a core score (the same 15 calls from the stretch); under the old rule he had none. A **Pre-Game** pen still counts in every other Winter number, off-speed and the 4-pen minimum, but not in the core block, because its 15 calls are its own.
+- **Situations:** 0-0 first-pitch strike and 3 balls, must strike are graded on the strike; 2 strikes, put-away on or next to the spot. The Winter table lists all 7 with the new calls.
+- **The code 00:** the receiver stores anything that looks like a number as a number, so 00 reaches the Sheet as 0. The model reads it back as 00. No receiver change.
+- **Pitch plan (Scouting):** 8 and 9 on the zone grid and in the call sheet. Spring calls to those two boxes in the Pitch Chart count there too.
+- The cache key moved (m3), so the first open after the deploy builds fresh numbers.
+- Tests: `model.js` checks the core block against the shipped `templates.js` and each new situation against the rows; the made-up season now reads its routines from `templates.js`.
 
 ### dashboard 2.1 · Dec 2, 2026
 **Headline:** **Pre-Game → Live ABs** on Winter: a pitcher's Pre-Game pen next to his live ABs the same day, and the change between them.
@@ -230,6 +241,14 @@ is only for app code.
 
 ## Player cards
 
+### cards 4.7 and sample 8 · Dec 28, 2026
+
+**Headline:** pen cards mark locations 8 (middle-in) and 9 (middle-away), for bullpen v52.
+
+- The two boxes are labelled as called spots on the pen card's grid. Without this a put-away pitch was still graded, but its called spot had no label. Nothing else on any card changes.
+- The sample card page is rebuilt as **sample 8**: its made-up pen is on Compete.
+- Tests: a new check that every called spot is labelled on the grid.
+
 ### cards 4.6 · Nov 18, 2026
 
 **Headline:** a reflection flag from a pitcher whose Level is "Winter" goes to every pitching coach, the same as a blank Level.
@@ -344,6 +363,19 @@ is only for app code.
 - Tests: `tools/cards/fixture.js` builds a stand-in Sheet through the real apps and receiver; `tools/cards/cards.js` (173 checks), `tools/cards/mutate.js` (27 of 27 bugs caught), `tools/cards/page-check.js` (24 checks in a browser at phone width). `tools/receiver/mock-gas.js` gained MailApp, HtmlService, ScriptApp, Session and UrlFetchApp stand-ins; `upload.js` still 215 of 215.
 
 ## Bullpen Chart
+
+### v52 · Dec 28, 2026
+**Headline:** **the snowman set.** Four new winter routines built on the middle column, two new locations (8 middle-in, 9 middle-away) and three new situations.
+
+- **Why:** E-015. The old routines called the corners before 2 strikes; the approach is the middle column until 2 strikes, then the inner or outer third or the chase. Built from `Winter Bullpen Scripts 2027.xlsx` (Nov 17), call for call.
+- **The routines**, in dropdown order: **Snowman Fastball & Change-up** (25, ID `FUNH8B`), **Breaking Ball & First Situations** (30, `FB4X7I`), **Inner & Outer Thirds** (30, `TSRQZE`), **Compete** (35, `AF3RK1`). They replace Fastball Command, Breaking Ball & Stretch, Holding Runners and Hitter's Counts. **Pre-Game** is unchanged.
+- **The core block replaces the cumulative rule.** Pitches 1 to 15 are the same calls in the same order in all four (FB 1, 0, 4, then CH 4, 0, three of each, wind-up). Those 15 are what the dashboard and leaderboard compare week to week.
+- **Locations 8 and 9:** the inner and outer thirds at the belt, on the Chart grid, the script's Location list, the freeform buttons and the Live AB pad, graded like the rest. 0 to 7 did not move, so nothing saved needs converting.
+- **Situations:** 0-0 first-pitch strike (`00`), 3 balls, must strike (`3B`) and 2 strikes, put-away (`PA`), beside the four there were. The picker now lists them in at-bat order.
+- **Fixed on the way:** the template loader capped a location at 7, which would have turned every 8 and 9 into Above the zone.
+- **An iPad with an old routine loaded** keeps it, under its old name and ID, until someone loads a new one.
+- **Needs dashboard 2.2 and cards 4.7** (above). No receiver change.
+- **Unchanged:** charting, grading, Go live, the export's columns. The Pitch Chart's pad has no 8 or 9 printed on it; tapping those boxes is already the same call.
 
 ### v51 · Dec 2, 2026
 **Headline:** **Go live.** A pitcher who has thrown his script (Pre-Game, say) can go straight into live at-bats on the same iPad, in the same session.

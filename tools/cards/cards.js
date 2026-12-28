@@ -192,7 +192,7 @@ const PEN1 = REC["bullpen2027-01-12"], PEN2 = REC["bullpen2027-01-19"], LIVE = R
         near = rs => rs.filter(r => r.Result === "Spot" || r.Result === "Close").length, str = rs => rs.filter(r => r.Strike === "Y").length;
   const p = (a, b) => Math.round(a * 100 / b);
   ok(pt.includes("Colten Smith"), "pen card: his name");
-  ok(pt.includes("Winter bullpen Tue, Jan 19 Hitter's Counts " + R2.length + " pitches"), "pen card: date, template, pitches");
+  ok(pt.includes("Winter bullpen Tue, Jan 19 Compete " + R2.length + " pitches"), "pen card: date, template, pitches");
   ok(pt.includes(spot(R2) + " On the spot " + near(R2) + " Spot or next to it " + str(R2) + " Strikes"), "pen card: spot / next / strikes tiles");
   ok(pt.includes("On the spot " + p(spot(R2), g(R2).length) + "% " + p(spot(R1), g(R1).length) + "%"), "pen card: on the spot today vs last pen");
   ok(pt.includes("Strikes " + p(str(R2), R2.length) + "% " + p(str(R1), R1.length) + "%"), "pen card: strikes today vs last pen");
@@ -205,6 +205,9 @@ const PEN1 = REC["bullpen2027-01-12"], PEN2 = REC["bullpen2027-01-19"], LIVE = R
      Math.round(velos.reduce((a, b) => a + b, 0) / velos.length) + " / " + Math.max(...velos)), "pen card: fastball row with velo");
   const cnt = {}; R2.forEach(r => { const k = r.ActualRow + "," + r.ActualCol; cnt[k] = (cnt[k] || 0) + 1; });
   ok(Object.values(cnt).reduce((a, b) => a + b, 0) === R2.length, "grid accounts for every pitch (sanity)");
+  const called2 = [...new Set(R2.map(r => String(r.CalledSpot)))].sort();
+  ok(called2.includes("8") && called2.includes("9"), "the pen calls 8 and 9 (sanity)");
+  ok(called2.every(k => pt.includes("spot " + k)), "pen card: every called spot is labelled on the grid, 8 and 9 included (" + called2.join(" ") + ")");
   ok(!/Hall|Borcherding/.test(pt), "pen card: no other pitcher's name");
   const first = cardOf(rt, PEN1, SMITH);
   ok(!/Last pen/.test(text(first)), "first pen of the winter: no last-pen column");

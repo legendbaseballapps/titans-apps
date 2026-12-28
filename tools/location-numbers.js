@@ -1,4 +1,5 @@
-/* The middle snowman (E-024, Nov 13, 2026): bullpen v45 and Pitch Chart v36.
+/* The middle snowman (E-024, Nov 13, 2026): bullpen v45 and Pitch Chart v36. Bullpen v52 (E-015) adds 8 middle-in,
+   9 middle-away and the snowman set.
 
      cd titans-apps && python3 -m http.server 8807 &
      node tools/location-numbers.js
@@ -23,7 +24,8 @@ function is(name, got, want) {
   if (!ok) fail++;
   console.log((ok ? "  ok   " : "  MISS ") + name.padEnd(62) + JSON.stringify(got) + (ok ? "" : "  (expected " + JSON.stringify(want) + ")"));
 }
-const WANT = { 0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3], 6: [4, 2], 7: [0, 2] };
+const WANT = { 0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3], 6: [4, 2], 7: [0, 2] };           /* the Pitch Chart's numbers */
+const BWANT = Object.assign({ 8: [2, 1], 9: [2, 3] }, WANT);                                                          /* the bullpen's, v52 */
 
 (async () => {
   const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
@@ -43,7 +45,7 @@ const WANT = { 0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3],
   const S_OF = 'JSON.parse(localStorage.getItem("titans-bullpen-v1"))';
   const A_OF = 'JSON.parse(localStorage.getItem("titans-bullpen-archive-v1"))';
   const touch = async pg => { await pg.fill("#s-coach", "Coach Z"); await pg.waitForTimeout(150); };   /* any edit saves */
-  console.log("\nBULLPEN v45 · the 8 locations");
+  console.log("\nBULLPEN · the 10 locations");
   {
     const ready = { v: 1, spotV: 2, sid: "z1", pad: "Mound 1", date: "2027-01-08", coach: "Coach Z", practice: false, tpl: "", tplId: "", locked: false,
       script: [{ id: "r0", type: "FB", ws: "W", spot: 1, sit: "" }], pitchers: [{ id: "p1", name: "Test Arm", pitches: [] }], cur: "p1" };
@@ -53,25 +55,45 @@ const WANT = { 0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3],
     is("footer says " + BUILD + ", the build in the source", await ev(pg, "document.getElementById('foot').textContent.indexOf('Bullpen Chart " + BUILD + "') >= 0"), true);
     await pg.click("#tab-chart"); await pg.waitForTimeout(200);
     const zone = await ev(pg, "[...document.querySelectorAll('#zone button')].filter(function(b){ return b.querySelector('.sn'); }).map(function(b){ return b.querySelector('.sn').textContent+'@'+b.dataset.r+','+b.dataset.c; }).sort().join(' ')");
-    is("the zone shows 8 numbers in the snowman boxes", zone, Object.keys(WANT).map(k => k + "@" + WANT[k].join()).sort().join(" "));
+    is("the zone shows 10 numbers in the right boxes", zone, Object.keys(BWANT).map(k => k + "@" + BWANT[k].join()).sort().join(" "));
     is("the snowman: 7, 1, 0, 4, 6 straight down the middle column", ["7", "1", "0", "4", "6"].map(k => zone.split(" ").find(x => x.startsWith(k + "@")).split("@")[1]).join(" "), "0,2 1,2 2,2 3,2 4,2");
     await pg.click("#tab-setup");
-    is("the key on the Setup tab lists all 8", await ev(pg, "(function(){ var t=document.querySelector('.legend').textContent; return /0 Middle/.test(t) && /1 Middle-up/.test(t) && /4 Middle-down/.test(t) && /5 Down & away/.test(t) && /6 Below the zone/.test(t) && /7 Above the zone/.test(t) && !/Below & away/.test(t); })()"), true);
+    is("the key on the Setup tab lists all 10", await ev(pg, "(function(){ var t=document.querySelector('.legend').textContent; return /0 Middle/.test(t) && /1 Middle-up/.test(t) && /4 Middle-down/.test(t) && /5 Down & away/.test(t) && /6 Below the zone/.test(t) && /7 Above the zone/.test(t) && /8 Middle-in/.test(t) && /9 Middle-away/.test(t) && !/Below & away/.test(t); })()"), true);
     await touch(pg);
     is("a new session is saved with the new numbering", await ev(pg, S_OF + ".spotV"), 2);
     /* the 4 routines, loaded the way a coach loads them */
-    const ids = { "Fastball Command": "3G1CMX · 25", "Breaking Ball & Stretch": "7B354P · 30", "Holding Runners": "J68J7Z · 35", "Hitter's Counts": "8P0C46 · 40" };
+    const ids = { "Snowman Fastball & Change-up": "FUNH8B · 25", "Breaking Ball & First Situations": "FB4X7I · 30", "Inner & Outer Thirds": "TSRQZE · 30", "Compete": "AF3RK1 · 35" };
+    const CORE = "FB1W FB1W FB1W FB0W FB0W FB0W FB4W FB4W FB4W CH4W CH4W CH4W CH0W CH0W CH0W";
     for (const nm of Object.keys(ids)) {
       await pg.selectOption("#tplPick", { label: nm }).catch(async () => { await ev(pg, "(function(){ var s=document.getElementById('tplPick'); [...s.options].forEach(function(o,i){ if(o.textContent.indexOf(" + JSON.stringify(nm) + ")===0) s.selectedIndex=i; }); s.dispatchEvent(new Event('change',{bubbles:true})); })()"); });
       await pg.click("#tplLoad"); await pg.waitForTimeout(150);
       if (await pg.$(".askwrap [data-yes]")) { await pg.click(".askwrap [data-yes]"); await pg.waitForTimeout(150); }
       const bar = await ev(pg, "(document.querySelector('.tplbar .id')||{}).textContent || ''");
-      is("routine " + nm + ": new script ID", (bar.match(/ID (\w+) · (\d+)/) || []).slice(1).join(" · "), ids[nm]);
+      is("routine " + nm + ": script ID", (bar.match(/ID (\w+) · (\d+)/) || []).slice(1).join(" · "), ids[nm]);
+      is("  pitches 1 to 15 are the core block", await ev(pg, S_OF + ".script.slice(0,15).map(function(r){ return r.type+r.spot+r.ws+(r.sit?'/'+r.sit:''); }).join(' ')"), CORE);
     }
-    const spots = await ev(pg, S_OF + ".script.map(function(r){ return r.spot; }).join('')");
-    is("Hitter's Counts saved with the new numbers: FB down & away 5555 first", spots.slice(0, 4), "5555");
-    is("  ends with the 2-strike chase on 6 and the fastball above the zone on 7", spots.slice(-8), "66666777");
-    is("  no old 1 or 4 left", /[14]/.test(spots), false);
+    const spots = await ev(pg, S_OF + ".script.slice(15).map(function(r){ return r.type+r.spot+r.ws+(r.sit?'/'+r.sit:''); }).join(' ')");
+    is("Compete after the core block: the calls the coaches wrote, 8 and 9 included", spots,
+       "CH4S/00 CH4S/00 CB0S/20 CB0S/20 FB0SS/3B FB0SS/3B CB4S/R1 CB4S/R1 FB1SS/R2 FB1SS/R2 FB8S/PA FB8S/PA FB9S/PA FB9S/PA CH9SS/PA CH9SS/PA CB9W/PA FB7SS/2K FB7SS/2K CH6SS/2K");
+    is("the 7 situations on the picker, none first", await ev(pg, "[...document.querySelector('#scriptTbl [data-f=sit]').options].map(function(o){ return o.value; }).join('|')"), "|00|20|3B|R1|R2|2K|PA");
+    is("no page errors", pg.errs.join("|"), "");
+    await pg.ctx.close();
+  }
+  console.log("\nBULLPEN v52 · 8 and 9 are graded where they sit");
+  {
+    const row = (i, spot) => ({ id: "r" + i, type: "FB", ws: "W", spot, sit: "PA" });
+    const st = { v: 1, spotV: 2, sid: "z2", pad: "Mound 1", date: "2027-01-08", coach: "Coach Z", practice: false, tpl: "", tplId: "", locked: false,
+      script: [row(0, 8), row(1, 8), row(2, 9), row(3, 9)], pitchers: [{ id: "p1", name: "Test Arm", pitches: [] }], cur: "p1" };
+    const pg = await open("/bullpen/index.html", { "titans-bullpen-v1": JSON.stringify(st) });
+    await pg.click("#tab-chart"); await pg.waitForTimeout(200);
+    const target = () => ev(pg, "(function(){ var t=document.querySelector('#zone .target'); return t.dataset.r+','+t.dataset.c; })()");
+    const tap = async (r, c) => { await pg.click('#zone button[data-r="' + r + '"][data-c="' + c + '"]'); await pg.waitForTimeout(120); };
+    is("location 8: the target is the inner third, belt high", await target(), "2,1");
+    is("  the call card names it and the situation", await ev(pg, "/Middle-in/.test(document.getElementById('v-chart').textContent) && /2 strikes, put-away/.test(document.getElementById('v-chart').textContent)"), true);
+    await tap(2, 1); await tap(2, 2);
+    is("location 9: the target is the outer third, belt high", await target(), "2,3");
+    await tap(2, 3); await tap(2, 1);
+    is("on 8 is a hit, one box off is close; on 9 a hit, two boxes off a miss", await ev(pg, "[...document.querySelectorAll('#zone .pip')].map(function(p){ return p.textContent + ':' + p.className.split(' ')[1]; }).sort().join(' ')"), "1:hit 2:near 3:hit 4:off");
     is("no page errors", pg.errs.join("|"), "");
     await pg.ctx.close();
   }
