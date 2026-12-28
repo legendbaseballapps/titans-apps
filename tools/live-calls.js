@@ -50,7 +50,7 @@ const pad = pg => pg.evaluate(() => ({
 const zone = (pg, r, c) => pg.click('#zone button[data-r="' + r + '"][data-c="' + c + '"]');
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"]});
 
   console.log("BULLPEN v48 · the call pad");
   let pg = await open(b, "live");

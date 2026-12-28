@@ -18,8 +18,8 @@ old one — tap the amber stamp to fix it.
 | App | Source & folder | Live on GitHub Pages |
 |---|---|---|
 | **Bullpen Chart** | **v52** (Dec 28: the snowman set) | **v52 live Dec 28** (checked: the live app, sw.js, guide and templates match the repo). Before Jan 8: open it online on each iPad and check the header says v52. **v51 live Dec 2** (checked: the live index, sw.js and guide all say v51, with Go live in the app and the guide; v49 PitchSafe removed and v50 Pre-Game went live earlier the same day) | Real-iPad upload test **passed Oct 19** (practice pen stayed off the Sheet, real pen landed) |
-| **Pitch Chart** (game) | **v38** | **v38 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v37, the opponent list picked on Setup) |
-| **Offense Chart** | **v56** | **v56 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v55, the opponent list picked on Setup) |
+| **Pitch Chart** (game) | **v39** (Dec 28: 8 and 9 on the call pad) | **v39 not pushed yet.** **v38 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v37, the opponent list picked on Setup) |
+| **Offense Chart** | **v57** (Dec 28: Seen before, pitchers by team and name) | **v57 not pushed yet.** **v56 live** (Jim pushed it after Nov 13: the opponent dropdown always shows on Setup; with v55, the opponent list picked on Setup) |
 | **Receiver** | **receiver 4** | Redeploy as a new version of the same deployment (URL and key unchanged). Includes receiver 3 (game notes) |
 | **Player cards** | **cards 4.7** (Dec 28: locations 8 and 9; `cards/`), **reflections 3** (`reflections/`, its own Apps Script project) | **cards 4.7 live Dec 28** (deployed with clasp as version 14, "Cards 4.7", on the same deployment, so the link is unchanged). **cards 4.6 live Dec 1** (deployed with clasp as version 13, "cards 4.6", on the same deployment, so the link is unchanged; it had been saved Nov 18 but the web app was still on version 12, "Cards 4.5", see below). A Winter Level flags every pitching coach. **reflections 3 live Nov 17** (shows Google's real reason on No access; Jim deployed it). **cards 4.5 deployed Nov 18** as a New version (Jim; pen cards read the new location numbers; game cards keep glove and unknown calls apart). Test mode. Next: the test-mode run; student emails requested from the school (head coach, Nov 18), parents reply only to opt out or ask for a copy; one delivery test to a school address; then `SEND_MODE` live before Jan 8 |
 | **Demo page** | `demo/index.html` | **Rebuilt and pushed Dec 28** (its bullpen pen is on Compete; both games unchanged. `PEN=1 node tools/demo-build.js` rebuilds only the pen). **Rebuilt Nov 11, pushed by Jim Nov 18** (with the Players' session card, the group card and the run of show). Rebuild with `tools/demo-build.js`, then `LIVE=1`, then `tools/demo-page.py` |
@@ -931,6 +931,13 @@ execution grading.
 
 ## Pitch Chart (game)
 
+### v39 · Dec 28, 2026
+**Headline:** The call pad shows 8 (middle-in) and 9 (middle-away), the same numbers the bullpen uses.
+
+- **Why:** the last piece of E-015. Bullpen v52 added the inner and outer thirds at the belt as locations 8 and 9; here the boxes worked but carried no number. "Fastball 8" is now one tap on the pitch type and one on the 8, in January and in April.
+- **Unchanged:** what a call saves, how it is graded, the export. A game charted before v39 reads the same.
+- **Tests:** `tools/location-numbers.js` checks one set of 10 numbers against both apps.
+
 ### v38 · Nov 13, 2026
 **Headline:** The Opponent dropdown always shows on Setup. A game typed before the list opened with only a text box.
 
@@ -1472,6 +1479,16 @@ Not logged at the time.
 ---
 
 ## Offense Chart
+
+### v57 · Dec 28, 2026
+**Headline:** Pick a team we've faced and its pitchers are listed, one tap each. Two Smiths from different schools are now two pitchers.
+
+- **Why:** E-025, the second time we see a team. Until now a coach added a row, tapped Pull and found the pitcher, once per pitcher.
+- **Seen before:** once the opponent is picked, **Their pitchers** on Setup opens with every pitcher of theirs charted on that iPad (hand, games, pitches). The first tap fills the empty starter panel, each tap after that adds a reliever, and a check means he's already in. His hand, number, notes and tags come with him, the same as Pull; no pitch data does. A panel somebody has started is never overwritten. A team we haven't faced shows nothing.
+- **One pitcher per team and name:** Pull, History and **What is coming** on the Chart tab used to match on the name alone, so a Smith at one school added his pitches to a Smith at another. They now match on the team and the name. "Rock Canyon HS" typed last spring still counts as Rock Canyon. History shows the team on each name chip and in the table.
+- **Unchanged:** the export and upload. Games already filed need nothing done to them.
+- **Still true:** each iPad only knows the games filed on it (each level keeps its iPad all season).
+- **Tests:** `tools/opponents.js` 99 checks. Four suites (`opponents`, `go-live`, `live-calls`, `offense-innings`) opened the apps with the live receiver reachable. The made-up games in `opponents.js` did try to upload, and the receiver refuses them because their IDs are too short, so none could be filed. All four now block Google, and `opponents.js` proves the block holds.
 
 ### v56 · Nov 13, 2026
 **Headline:** The Opponent dropdown always shows on Setup. A game typed before the list opened with only a text box.

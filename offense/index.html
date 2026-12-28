@@ -266,6 +266,8 @@ table.grid tbody tr:nth-child(even){background:var(--surface-2)}
   border:1px solid var(--line);background:var(--surface);font-size:13.5px}
 .pchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .pchip b{font-weight:600}
+.pchip:disabled{opacity:.6;cursor:default}
+#pSeen .pchip{min-height:38px}
 .prdot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block;
   box-shadow:0 0 0 1.5px var(--surface)}
 /* On the selected chip the dot would vanish into its own shade, so it goes white. */
@@ -699,6 +701,7 @@ footer{max-width:1340px;margin:0 auto;padding:14px 16px 30px;color:var(--text-3)
           <div class="phead"><span class="lbl">Their pitchers</span>
             <span class="lbl" id="pInfo" style="margin-left:auto">&mdash;</span></div>
           <div class="pbody stack">
+            <div id="pSeen" class="stack" style="gap:5px" hidden></div>
             <div id="pRows" class="stack" style="gap:6px"></div>
             <div class="row"><button class="btn sm pri" id="pAdd">+ Add pitcher</button></div>
             <div class="read">Start with the guy on the mound. Add relievers as they come in &mdash;
@@ -957,6 +960,11 @@ function oppKey(g){
   return o ? "id:" + o.id : (oppNorm(g.opp) ? "t:" + oppNorm(g.opp) : "");
 }
 function sameOpp(a, b){ var k = oppKey(a); return !!k && k === oppKey(b); }
+/* v57 (E-025): one of THEIR pitchers is a team and a name. By the name alone, 2 "Smith"s
+   from different schools were 1 pitcher in Pull, in History and in What is coming. */
+function pitKey(g, name){ var n = normName(name); return n ? oppKey(g) + "|" + n : ""; }
+/* The team as we would say it: the short name off the list, or what was typed. */
+function oppShort(g){ var o = oppById(oppIdOf(g)); return o ? (o.short || o.name) : String((g && g.opp) || "").trim(); }
 /* The id a game is filed under: the one picked, or the list team its typed name is
    (typed before the list, or never left the box). Blank = not on the list. */
 function oppIdOf(g){ if(!g) return ""; if(g.oppId) return g.oppId; var o = oppFind(g.opp); return o ? o.id : ""; }
@@ -1021,7 +1029,7 @@ function wireOpp(){
 
 var ALLOW_WIPE = false;
 
-var BUILD = "v56";
+var BUILD = "v57";
 
 /* ======================= DASHBOARD UPLOAD (v45) =======================
    Same receiver as the Bullpen Chart: an Apps Script web app on the program
@@ -1762,11 +1770,56 @@ function drawPitchersSetup(){
       '</div></div>';
   }).join("");
   el("pRows").innerHTML = h;
+  drawSeenBefore();
   el("pInfo").textContent = O.pitchers.length + (O.pitchers.length===1?" pitcher":" pitchers");
 }
 /* We play almost everybody twice. This is the whole point of keeping the
    archive: the second time up, his name, his number, your notes and your tags
    come back with one tap. The PITCH DATA is never copied - only the reads. */
+/* v57: one place that carries a pitcher's reads onto a row, for Pull and Seen before. */
+function carryPitcher(i, o){
+  var p = O.pitchers[i];
+  if(!o || !p) return;
+  p.name = o.name;
+  p.hand = o.hand || "R";
+  if(o.jersey) p.jersey = o.jersey;
+  var tg = {}, any = false, k;
+  for(k in o.tags){ if(Object.prototype.hasOwnProperty.call(o.tags,k)){ tg[k] = o.tags[k]; any = true; } }
+  p.tags = tg;
+  p.notes = o.notes || "";
+  /* Only claim a carried read when something actually came across. Pulling a
+     name we never wrote anything about is not a read to double-check. */
+  p.carried = (any || p.notes) ? (o.from || "a previous game") : null;
+  save(); render();
+  hint("Pulled " + o.name + (p.carried ? " \u2014 reads carried in from " + p.carried : ""), true);
+}
+/* v57 (E-025): pick a team we have faced and its pitchers are offered, one tap each.
+   Only today's team, only games filed on this iPad. Nothing filed = nothing shown. */
+function drawSeenBefore(){
+  var box = el("pSeen"), here = seenPitchers().filter(function(o){ return o.here; });
+  box.hidden = !here.length;
+  if(!here.length){ box.innerHTML = ""; return; }
+  box.innerHTML = '<span class="lbl">Seen before \u00b7 '+esc(oppShort(O))+'</span><div class="pchips">'+
+    here.map(function(o){
+      var on = O.pitchers.some(function(p){ return normName(p.name) === normName(o.name); });
+      return '<button class="pchip" data-seen="'+esc(o.key)+'"'+(on ? ' disabled' : '')+'><b>'+
+        (on ? '\u2713 ' : '+ ')+esc(o.name)+'</b><span class="mt">'+esc(o.hand||"?")+'HP \u00b7 '+
+        o.games+'G \u00b7 '+o.n+'P</span></button>';
+    }).join("")+'</div>';
+}
+/* He goes on the first row nobody has used yet (no name, tags, notes or pitches), so
+   the first tap is the starter. Otherwise he gets a new row. */
+function addSeen(key){
+  var o = seenPitchers().filter(function(x){ return x.here && x.key === key; })[0];
+  if(!o) return;
+  if(O.pitchers.some(function(p){ return normName(p.name) === normName(o.name); })){ render(); return; }
+  var at = -1;
+  O.pitchers.forEach(function(p, i){
+    if(at < 0 && !normName(p.name) && !p.jersey && !p.notes && !Object.keys(p.tags || {}).length && !pitcherStats(O, i).n) at = i;
+  });
+  if(at < 0){ O.pitchers.push(newPitcher("")); at = O.pitchers.length - 1; }
+  carryPitcher(at, o);
+}
 function pickPitcher(i){
   var seen = seenPitchers();
   if(!seen.length){ hint("No filed games yet \u2014 nothing to pull from", false); return; }
@@ -1797,20 +1850,7 @@ function pickPitcher(i){
     var b = e.target.closest ? e.target.closest("[data-pp]") : null;
     if(!b) return;
     close();
-    var o = seen[+b.getAttribute("data-pp")], p = O.pitchers[i];
-    if(!o || !p) return;
-    p.name = o.name;
-    p.hand = o.hand || "R";
-    if(o.jersey) p.jersey = o.jersey;
-    var tg = {}, any = false, k;
-    for(k in o.tags){ if(Object.prototype.hasOwnProperty.call(o.tags,k)){ tg[k] = o.tags[k]; any = true; } }
-    p.tags = tg;
-    p.notes = o.notes || "";
-    /* Only claim a carried read when something actually came across. Pulling a
-       name we never wrote anything about is not a read to double-check. */
-    p.carried = (any || p.notes) ? (o.from || "a previous game") : null;
-    save(); render();
-    hint("Pulled " + o.name + (p.carried ? " \u2014 reads carried in from " + p.carried : ""), true);
+    carryPitcher(i, seen[+b.getAttribute("data-pp")]);
   });
   document.addEventListener("keydown", key);
   document.body.appendChild(w);
@@ -3006,11 +3046,11 @@ function seenPitchers(){
   var by = {};
   arch().forEach(function(g){
     g.pitchers.forEach(function(p,i){
-      var key = (p.name||"").trim().toLowerCase();
+      var key = pitKey(g, p.name);          /* v57: his team and his name */
       if(!key) return;
       var s = pitcherStats(g, i);
       if(!s.n) return;
-      var o = by[key] = by[key] || {name:p.name, hand:p.hand, games:0, n:0, str:0,
+      var o = by[key] = by[key] || {key:key, name:p.name, hand:p.hand, games:0, n:0, str:0,
                                     sw:0, wh:0, mix:{}, last:"", jersey:"",
                                     notes:"", tags:{}, ptags:[], from:"", _rk:-1, here:false};
       /* v55: seen against today's opponent (the opponent list's id, E-012). */
@@ -3018,7 +3058,7 @@ function seenPitchers(){
       o.games++; o.n += s.n; o.str += s.str; o.sw += s.sw; o.wh += s.wh;
       for(var k in s.mix) o.mix[k] = (o.mix[k]||0) + s.mix[k];
       if(!o.last || (g.date||"") > o.last) o.last = g.date || "";
-      if(g.opp) o.opp = g.opp;
+      if(!o.opp) o.opp = oppShort(g);
       /* The reads come from the MOST RECENT look, not a merge of all of them -
          a note from April beats the same note from February. Filed time orders
          them; the archive is newest-first, so the first one seen usually wins. */
@@ -3120,17 +3160,17 @@ function drawHistory(){
 
   var seen = seenPitchers();
   if(seen.length){
-    var pk = sel.histP || normName(seen[0].name);
+    var pk = sel.histP || seen[0].key;
     var picked = null;
-    seen.forEach(function(o){ if(normName(o.name)===pk) picked = o; });
-    if(!picked){ picked = seen[0]; pk = normName(picked.name); }
+    seen.forEach(function(o){ if(o.key===pk) picked = o; });
+    if(!picked){ picked = seen[0]; pk = picked.key; }
     out += '<div class="panel"><div class="phead"><span class="lbl">Scouting a pitcher</span>'+
       '<div class="pchips" style="margin-left:auto">'+ seen.map(function(o){
-        return '<button class="pchip'+(normName(o.name)===pk?" on":"")+'" data-hp="'+
-               esc(normName(o.name))+'"><b>'+esc(o.name)+'</b>'+
-               '<span class="mt">'+o.games+'G \u00b7 '+o.n+'P</span></button>';
+        return '<button class="pchip'+(o.key===pk?" on":"")+'" data-hp="'+
+               esc(o.key)+'"><b>'+esc(o.name)+'</b>'+
+               '<span class="mt">'+(o.opp ? esc(o.opp)+' \u00b7 ' : '')+o.games+'G \u00b7 '+o.n+'P</span></button>';
       }).join("")+'</div></div></div>';
-    out += expectBlock(arch(), pk, "What to expect \u2014 " + picked.name,
+    out += expectBlock(arch(), pk, "What to expect \u2014 " + picked.name + (picked.opp ? ", " + picked.opp : ""),
       picked.games + (picked.games===1?" filed game":" filed games"),
       sel.histHand, "hist", null, null, picked);
   }
@@ -3138,11 +3178,11 @@ function drawHistory(){
     out += '<div class="panel"><div class="phead"><span class="lbl">Pitchers we have seen</span>'+
       '<span class="lbl" style="margin-left:auto">across '+arch().length+' filed '+
       (arch().length===1?"game":"games")+'</span></div><div class="pbody"><div class="scroller">'+
-      '<table class="grid"><thead><tr><th>Pitcher</th><th>Hand</th><th>Games</th><th>Pitches</th>'+
+      '<table class="grid"><thead><tr><th>Pitcher</th><th>Team</th><th>Hand</th><th>Games</th><th>Pitches</th>'+
       '<th>Strike %</th><th>Our whiff %</th><th>What he throws</th><th>Reads</th>'+
       '<th>Last seen</th></tr></thead><tbody>'+
       seen.map(function(o){
-        return '<tr><td><b>'+esc(o.name)+'</b></td><td>'+esc(o.hand||"")+'</td>'+
+        return '<tr><td><b>'+esc(o.name)+'</b></td><td>'+esc(o.opp||"—")+'</td><td>'+esc(o.hand||"")+'</td>'+
           '<td class="num">'+o.games+'</td><td class="num">'+o.n+'</td>'+
           '<td class="num">'+pct(o.str,o.n)+'</td><td class="num">'+pct(o.wh,o.sw)+'</td>'+
           '<td>'+topMix(o.mix,3)+'</td>'+
@@ -3290,7 +3330,7 @@ function expectRecords(games, pitcherKey, onlyIdx){
   games.forEach(function(g){
     (g.pitchers||[]).forEach(function(p, pi){
       if(onlyIdx != null){ if(pi !== onlyIdx) return; }
-      else if(pitcherKey && normName(p.name) !== pitcherKey) return;
+      else if(pitcherKey && pitKey(g, p.name) !== pitcherKey) return;
       g.pas.forEach(function(a){
         var hh = paHitter(a).hand || "R";
         var bats = batsAs(hh, p.hand || "R");
@@ -3406,11 +3446,11 @@ function countCalls(recs){
    game with every filed game against the same pitcher, because one game is
    rarely enough to say anything. When it is not enough, it says so. */
 function predictPool(){
-  var p = curP(), key = normName(p && p.name);
+  var p = curP(), key = pitKey(O, p && p.name);
   var recs = expectRecords([O], null, O.cp);
   if(key){
     var prior = arch().filter(function(g){
-      return (g.pitchers||[]).some(function(q){ return normName(q.name) === key; });
+      return (g.pitchers||[]).some(function(q){ return pitKey(g, q.name) === key; });
     });
     if(prior.length) recs = recs.concat(expectRecords(prior, key));
     return {recs:recs, games:prior.length + 1};
@@ -3622,7 +3662,7 @@ function wire(){
     var t = e.target.closest ? e.target.closest("[data-r],[data-mod],[data-ty],"+
       "[data-res],[data-tr],[data-spot],[data-cp],[data-newp],[data-pdel],"+
       "[data-hexp],[data-hsum],[data-hdel],[data-hv],[data-hp],[data-sv],[data-rp],[data-ptag],"+
-      "[data-ppull],[data-qf]") : null;
+      "[data-ppull],[data-seen],[data-qf]") : null;
     if(!t) return;
     var g = function(k){ return t.getAttribute(k); };
     if(g("data-r")!==null){ logPitch(+g("data-r"), +g("data-c")); return; }
@@ -3677,6 +3717,7 @@ function wire(){
       save(); render(); return;
     }
     if(g("data-ppull")!==null && g("data-ppull")!==""){ pickPitcher(+g("data-ppull")); return; }
+    if(g("data-seen")){ addSeen(g("data-seen")); return; }
     if(g("data-sv")){ sel.spray = g("data-sv"); render(); return; }
     if(g("data-hv")){
       var seg = t.closest("[data-hand]").getAttribute("data-hand");

@@ -1,5 +1,5 @@
 /* The middle snowman (E-024, Nov 13, 2026): bullpen v45 and Pitch Chart v36. Bullpen v52 (E-015) adds 8 middle-in,
-   9 middle-away and the snowman set.
+   9 middle-away and the snowman set; Pitch Chart v39 puts the same 8 and 9 on the call pad.
 
      cd titans-apps && python3 -m http.server 8807 &
      node tools/location-numbers.js
@@ -24,8 +24,7 @@ function is(name, got, want) {
   if (!ok) fail++;
   console.log((ok ? "  ok   " : "  MISS ") + name.padEnd(62) + JSON.stringify(got) + (ok ? "" : "  (expected " + JSON.stringify(want) + ")"));
 }
-const WANT = { 0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3], 6: [4, 2], 7: [0, 2] };           /* the Pitch Chart's numbers */
-const BWANT = Object.assign({ 8: [2, 1], 9: [2, 3] }, WANT);                                                          /* the bullpen's, v52 */
+const WANT = { 0: [2, 2], 1: [1, 2], 2: [1, 1], 3: [3, 1], 4: [3, 2], 5: [3, 3], 6: [4, 2], 7: [0, 2], 8: [2, 1], 9: [2, 3] };   /* both apps: bullpen v52, Pitch Chart v39 */
 
 (async () => {
   const b = await chromium.launch({ executablePath: require("fs").existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined,
@@ -55,7 +54,7 @@ const BWANT = Object.assign({ 8: [2, 1], 9: [2, 3] }, WANT);                    
     is("footer says " + BUILD + ", the build in the source", await ev(pg, "document.getElementById('foot').textContent.indexOf('Bullpen Chart " + BUILD + "') >= 0"), true);
     await pg.click("#tab-chart"); await pg.waitForTimeout(200);
     const zone = await ev(pg, "[...document.querySelectorAll('#zone button')].filter(function(b){ return b.querySelector('.sn'); }).map(function(b){ return b.querySelector('.sn').textContent+'@'+b.dataset.r+','+b.dataset.c; }).sort().join(' ')");
-    is("the zone shows 10 numbers in the right boxes", zone, Object.keys(BWANT).map(k => k + "@" + BWANT[k].join()).sort().join(" "));
+    is("the zone shows 10 numbers in the right boxes", zone, Object.keys(WANT).map(k => k + "@" + WANT[k].join()).sort().join(" "));
     is("the snowman: 7, 1, 0, 4, 6 straight down the middle column", ["7", "1", "0", "4", "6"].map(k => zone.split(" ").find(x => x.startsWith(k + "@")).split("@")[1]).join(" "), "0,2 1,2 2,2 3,2 4,2");
     await pg.click("#tab-setup");
     is("the key on the Setup tab lists all 10", await ev(pg, "(function(){ var t=document.querySelector('.legend').textContent; return /0 Middle/.test(t) && /1 Middle-up/.test(t) && /4 Middle-down/.test(t) && /5 Down & away/.test(t) && /6 Below the zone/.test(t) && /7 Above the zone/.test(t) && /8 Middle-in/.test(t) && /9 Middle-away/.test(t) && !/Below & away/.test(t); })()"), true);
@@ -140,10 +139,12 @@ const BWANT = Object.assign({ 8: [2, 1], 9: [2, 3] }, WANT);                    
     await ev(pg, '(function(){ var s=document.getElementById("suPitcher"); s.value=window.TITANS_ROSTER[0].id; s.dispatchEvent(new Event("change",{bubbles:true})); var set=function(id,v){ var e=document.getElementById(id); e.value=v; e.dispatchEvent(new Event("input",{bubbles:true})); }; set("fOpp","Ponderosa"); var d=document.getElementById("fDate"); d.value="2027-04-18"; d.dispatchEvent(new Event("change",{bubbles:true})); })()');
     await ev(pg, FILL_SETUP);
     await pg.click("#tab-chart");
-    is("footer says v38 (E-012 came next)", await ev(pg, "/Pitch Chart v38/.test(document.getElementById('foot').textContent)"), true);
+    const GB = require("fs").readFileSync(require("path").join(__dirname, "..", "game", "index.html"), "utf8").match(/var BUILD = "(v\d+)"/)[1];
+    is("footer says " + GB + ", the build in the source", await ev(pg, "/Pitch Chart " + GB + "/.test(document.getElementById('foot').textContent)"), true);
     const nums = await ev(pg, "[...document.querySelectorAll('#callPad > button')].map(function(b,i){ var s=b.querySelector('.snum'); return s ? s.textContent+'@'+Math.floor(i/5)+','+(i%5) : null; }).filter(Boolean).sort().join(' ')");
-    is("8 numbered boxes, the same boxes as the bullpen", nums, Object.keys(WANT).map(k => k + "@" + WANT[k].join()).sort().join(" "));
-    is("the other 17 boxes have no number", await ev(pg, "document.querySelectorAll('#callPad > button').length - document.querySelectorAll('#callPad .snum').length"), 17);
+    is("10 numbered boxes, the same boxes as the bullpen", nums, Object.keys(WANT).map(k => k + "@" + WANT[k].join()).sort().join(" "));
+    is("the other 15 boxes have no number", await ev(pg, "document.querySelectorAll('#callPad > button').length - document.querySelectorAll('#callPad .snum').length"), 15);
+    is("VoiceOver reads 8 and 9 too", await ev(pg, "[11,13].map(function(i){ return document.querySelectorAll('#callPad > button')[i].getAttribute('aria-label').split(',')[0]; }).join()"), "Location 8,Location 9");
     const box = k => "#callPad > button:nth-child(" + (WANT[k][0] * 5 + WANT[k][1] + 1) + ")";
     const cell = (r, c) => "#zone .cell:nth-child(" + (r * 5 + c + 1) + ")";
     const PITCHES = '(function(){ var G=JSON.parse(localStorage.getItem("dugout-pitch-chart-v2")), out=[]; G.lineup.forEach(function(sp){ sp.men.forEach(function(b){ b.abs.forEach(function(a){ a.pitches.forEach(function(p){ out.push(p); }); }); }); }); return out; })()';

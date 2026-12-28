@@ -68,7 +68,7 @@ async function csv(pg) {
 }
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"]});
 
   console.log("BULLPEN v51 · GO LIVE AFTER THE PRE-GAME PEN");
   let pg = await open(b, 2);

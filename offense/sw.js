@@ -1,7 +1,7 @@
 /* Titans Offense Chart - offline cache
    Bump CACHE when you change the APP - index.html, the guide, templates.js - or
    iPads keep the old one. A new roster.js or opponents.js needs no bump: see rosterFirst below. */
-var CACHE = "titans-offense-v56";
+var CACHE = "titans-offense-v57";
 var FILES = [
   "./",
   "./index.html",

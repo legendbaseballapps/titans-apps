@@ -21,7 +21,7 @@ function check(name, got, want) {
 }
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"]});
   const ctx = await b.newContext({ viewport: { width: 1280, height: 1000 }, serviceWorkers: "block" });
   const pg = await ctx.newPage();
   const errs = []; pg.on("pageerror", e => errs.push(String(e)));

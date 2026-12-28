@@ -20,6 +20,8 @@ const { chromium } = require("playwright");
 const ROOT = path.join(__dirname, "..");
 const BASE = process.env.BASE || "http://localhost:8807";
 let fails = 0, checks = 0;
+/* The games seeded below would upload like real ones. Google is blocked at launch, and this proves it. */
+const reached = [];
 function is(name, got, want) {
   checks++;
   const ok = JSON.stringify(got) === JSON.stringify(want);
@@ -55,14 +57,15 @@ for (const a of ["game", "offense"]) {
 
 /* ------------------------------------------------------------------ in the apps */
 const APPS = [
-  {name: "PITCH CHART v38", path: "/game/index.html", key: "dugout-pitch-chart-v2", akey: "dugout-pitch-chart-archive-v1", cur: "G"},
-  {name: "OFFENSE CHART v56", path: "/offense/index.html", key: "titans-offense-v1", akey: "titans-offense-archive-v1", cur: "O"}
+  {name: "PITCH CHART", path: "/game/index.html", key: "dugout-pitch-chart-v2", akey: "dugout-pitch-chart-archive-v1", cur: "G"},
+  {name: "OFFENSE CHART", path: "/offense/index.html", key: "titans-offense-v1", akey: "titans-offense-archive-v1", cur: "O"}
 ];
 async function open(b, app, opts) {
   opts = opts || {};
   const ctx = await b.newContext({viewport: {width: opts.w || 1180, height: 900}, serviceWorkers: "block"});
   if (opts.noList) await ctx.route("**/opponents.js", r => r.fulfill({status: 404, body: "not here"}));
   const pg = await ctx.newPage();
+  ctx.on("response", r => { if (/google/.test(new URL(r.url()).host)) reached.push(r.url()); });
   pg.errs = [];
   pg.on("pageerror", e => pg.errs.push(e.message));
   await pg.goto(BASE + app.path);
@@ -80,7 +83,7 @@ const view = pg => pg.evaluate(() => { const s = document.getElementById("fOppPi
 const choose = (pg, v) => pg.selectOption("#fOppPick", v);
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({args: ["--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP *.googleusercontent.com ~NOTFOUND", "--no-proxy-server"]});
   for (const app of APPS) {
     console.log("\n" + app.name);
     let pg = await open(b, app);
@@ -192,6 +195,58 @@ const choose = (pg, v) => pg.selectOption("#fOppPick", v);
     is("no page errors", pg.errs, []);
     await pg.ctx.close();
   }
+  console.log("\nOFFENSE CHART v57 · Seen before, and one pitcher per team and name (E-025)");
+  {
+    const app = APPS[1];
+    const pit = (name, x) => Object.assign({name, hand: "R", jersey: "", notes: "", tags: {}}, x || {});
+    const pas = (p, n, t) => Array.from({length: n}, () => ({spot: 0, p, pitches: [{t, r: 2, c: 2, m: "T", call: "S"}], result: "K"}));
+    const filed = [
+      {opp: "Legacy", oppId: "legacy", date: "2027-04-10", level: "JV", rid: "b1", filed: 3, lineup: [],
+       pitchers: [pit("Smith", {hand: "L", jersey: "9", notes: "Legacy note"}), pit("Busy Arm")], pas: pas(0, 6, "CB").concat(pas(1, 9, "FB"))},
+      {opp: "Rock Canyon", oppId: "rock-canyon", date: "2027-04-02", level: "JV", rid: "b2", filed: 2, lineup: [],
+       pitchers: [pit("Smith", {jersey: "21", notes: "Canyon note", tags: {QUICK: 1}}), pit("O\"Neil <b>")], pas: pas(0, 5, "FB").concat(pas(1, 2, "FB"))},
+      {opp: "Rock Canyon HS", date: "2027-03-20", level: "JV", rid: "b3", filed: 1, lineup: [],
+       pitchers: [pit("smith ", {jersey: "20", notes: "Old note"}), pit("Never Threw")], pas: pas(0, 4, "FB")}
+    ];
+    const pg = await open(b, app, {seed: {[app.akey]: JSON.stringify(filed)}});
+    await pg.waitForTimeout(900);          /* past the app's 600 ms upload timer, so the block is really tested */
+    is("the app tried to upload these made-up games and was stopped", await pg.evaluate(() => A.some(g => g.upErr === "offline")), true);
+    const chips = () => pg.evaluate(() => { const x = document.getElementById("pSeen"); return x.hidden ? "hidden" : [...x.querySelectorAll("[data-seen]")].map(c => (c.disabled ? "in " : "") + c.querySelector("b").textContent.slice(2) + " " + c.querySelector(".mt").textContent); });
+    const rows = () => pg.evaluate(() => O.pitchers.map(p => [p.name, p.hand, p.jersey, p.notes, Object.keys(p.tags || {}).join(), p.carried || ""].join("|")));
+    await pg.click("#tab-setup");
+    is("no opponent picked: nothing offered", await chips(), "hidden");
+    await choose(pg, "chaparral");
+    is("a team we haven't faced: nothing offered", await chips(), "hidden");
+    await choose(pg, "rock-canyon");
+    is("Rock Canyon: only their pitchers, both games on one Smith", await chips(), ["Smith RHP \u00b7 2G \u00b7 9P", "O\"Neil <b> RHP \u00b7 1G \u00b7 2P"]);
+    await pg.click("#pSeen [data-seen]:nth-child(1)");
+    is("one tap fills the empty starter row, his latest reads and not Legacy's", await rows(), ["Smith|R|21|Canyon note|QUICK|Rock Canyon, 2027-04-02"]);
+    is("  and he shows as already in", (await chips())[0].slice(0, 8), "in Smith");
+    await pg.click("#pSeen [data-seen]:nth-child(2)");
+    is("the next tap adds a reliever; a name with quotes and brackets is safe", (await rows()).map(r => r.split("|")[0]), ["Smith", "O\"Neil <b>"]);
+    is("today starts clean: no pitch came with them", await pg.evaluate(() => countPitches()), 0);
+    is("What is coming reads Rock Canyon's Smith, not Legacy's curveballs", await pg.evaluate(() => { const r = predictPool(); return [r.recs.length, r.games, r.recs.every(x => x.type === "FB")]; }), [9, 3, true]);
+    await pg.reload(); await pg.waitForTimeout(300);
+    is("both are still there after a refresh", (await rows()).length, 2);
+    await pg.click("#tab-history");
+    const hist = () => pg.evaluate(() => [...document.querySelectorAll("[data-hp]")].map(c => c.textContent + (c.classList.contains("on") ? " *" : "")));
+    is("History: 2 Smiths, each with his team", (await hist()).filter(x => /^Smith/.test(x)), ["Smith" + "Rock Canyon \u00b7 2G \u00b7 9P", "SmithLegacy \u00b7 1G \u00b7 6P"]);
+    await pg.click('[data-hp="id:legacy|smith"]');
+    is("  tapping Legacy's opens Legacy's", await pg.evaluate(() => { const t = document.getElementById("hist").textContent; return [/What to expect \u2014 Smith, Legacy/.test(t), /Legacy note/.test(t), /Canyon note/.test(t)]; }), [true, true, false]);
+    is("  and the grid is his 6 curveballs, no Rock Canyon fastballs", await pg.evaluate(() => { const r = expectRecords(arch(), sel.histP); return [r.length, r.every(x => x.type === "CB"), /FB/.test(document.querySelectorAll("#hist .panel")[2].textContent)]; }), [6, true, false]);
+    is("  only his chip is lit", (await hist()).filter(x => / \*$/.test(x)).length, 1);
+    is("the table names the team", await pg.evaluate(() => [...document.querySelectorAll("#hist table.grid tbody tr")].map(r => r.cells[0].textContent + "/" + r.cells[1].textContent).filter(x => /^Smith/.test(x)).sort()), ["Smith/Legacy", "Smith/Rock Canyon"]);
+    /* a row somebody has started is never overwritten */
+    await pg.evaluate(() => { O.pitchers = [newPitcher("")]; O.pitchers[0].notes = "tall lefty"; save(); render(); });
+    await pg.click("#tab-setup");
+    await pg.click("#pSeen [data-seen]:nth-child(1)");
+    is("a panel with notes but no name yet is left alone", (await rows()).map(r => r.split("|").slice(0, 4).join("|")), ["|R||tall lefty", "Smith|R|21|Canyon note"]);
+    await choose(pg, "__other"); await pg.fill("#fOpp", "Bishop Gorman");
+    await pg.evaluate(() => document.getElementById("fOpp").blur());
+    is("changing to a typed team we haven't faced clears the offer", await chips(), "hidden");
+    is("no page errors", pg.errs, []);
+    await pg.ctx.close();
+  }
   console.log("\nBULLPEN CHART v46 · the mound is named on Setup too");
   {
     const pg = await open(b, {path: "/bullpen/index.html"});
@@ -209,6 +264,7 @@ const choose = (pg, v) => pg.selectOption("#fOppPick", v);
     is("no page errors", pg.errs, []);
     await pg.ctx.close();
   }
+  is("no test game reached the live receiver", reached, []);
   await b.close();
   console.log("\n" + checks + " opponent checks");
   console.log(fails ? "FAILURES: " + fails : "ALL OPPONENT CHECKS PASS");
