@@ -27,13 +27,14 @@ The Roster Manager is deliberately NOT in this repo. It lives one folder up, bes
 
 ## Rules that are not negotiable
 
-### An app change moves five places together
+### An app change moves six places together
 For each of `bullpen`, `game`, `offense`:
 1. `<app>/index.html`: the BUILD line near the top of its script
 2. `<app>/sw.js`: the CACHE version (`titans-<app>-vN`)
 3. `<app>/guide.html`: the "App v__" line under the title
 4. `<app>/guide.html`: the version in the "Which version am I on?" callout
-5. `CHANGELOG.md`: the standings table AND a new entry (headline line + detail)
+5. `<app>/guide.html`: the "app v__" in the footer at the bottom
+6. `CHANGELOG.md`: the standings table AND a new entry (headline line + detail)
 
 1 and 2 must match exactly, or every iPad shows a permanent amber "vX ≠ vY" that tapping cannot clear. Any change to `index.html`, `guide.html` or `templates.js` needs the cache bump, or iPads keep serving the old copy. Write the CHANGELOG entry first.
 
@@ -43,7 +44,7 @@ For each of `bullpen`, `game`, `offense`:
 ### Before every push to main
 Run, from the repo root, and stop if anything is red:
 ```
-python tools/version-audit.py       # all five version spots agree, all three apps
+python tools/version-audit.py       # all six version spots agree, all three apps
 python -m http.server 8807 &        # then:
 node tools/sweep.js                  # every control still does something
 node tools/roster-states.js          # the four roster states in all three apps
